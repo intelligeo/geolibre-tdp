@@ -1,0 +1,38 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+
+function run(command, args, env = process.env) {
+  const result = spawnSync(command, args, { cwd: root, env, stdio: "inherit" });
+  if (result.error) throw result.error;
+  if (result.status !== 0) process.exit(result.status ?? 1);
+}
+
+run(process.execPath, [
+  "--import",
+  "tsx",
+  "--test",
+  "tests/service-library.test.ts",
+  "tests/component-wms-source.test.ts",
+  "tests/add-data-helpers.test.ts",
+  "tests/startup-project-settings.test.ts",
+]);
+run(npm, ["run", "build", "-w", "@geolibre/embed"]);
+run(process.execPath, ["scripts/lite-build.mjs"], {
+  ...process.env,
+  npm_config_ignore_scripts: "true",
+});
+
+const services = JSON.parse(readFileSync(resolve(root, "deployment/swiss-services.json"), "utf8"));
+const deployment = {
+  VITE_GEOLIBRE_APP_NAME: "IntelliGeo",
+  VITE_GEOLIBRE_SERVICES: JSON.stringify(services),
+};
+writeFileSync(
+  resolve(root, "apps/geolibre-desktop/dist/geolibre-runtime-config.js"),
+  `window.__GEOLIBRE_DEPLOYMENT_ENV__ = ${JSON.stringify(deployment)};\n`,
+);

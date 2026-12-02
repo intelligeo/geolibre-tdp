@@ -1,0 +1,34 @@
+{
+  "services": [
+    {
+      "id": "swiss-federal-wms",
+      "name": "Confederazione - geoservizio WMS",
+      "category": "Svizzera",
+      "kind": "wms",
+      "fields": {
+        "endpoint": "https://wms.geo.admin.ch/it/",
+        "layers": "",
+        "styles": "",
+        "format": "image/png",
+        "transparent": true,
+        "tileSize": "256",
+        "version": "1.3.0"
+      }
+    },
+    {
+      "id": "ticino-wms",
+      "name": "Cantone Ticino - geoservizio WMS",
+      "category": "Svizzera",
+      "kind": "wms",
+      "fields": {
+        "endpoint": "https://wms.geo.ti.ch/service",
+        "layers": "",
+        "styles": "",
+        "format": "image/png",
+        "transparent": true,
+        "tileSize": "256",
+        "version": "1.3.0"
+      }
+    }
+  ]
+}
