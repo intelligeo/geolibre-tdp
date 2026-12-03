@@ -38,8 +38,15 @@ configuration.
 
 Ticino COG URLs under `https://data.geo.ti.ch/cog/` are routed through the
 site's `/ticino-cog/` rewrite. Saved raster layers can therefore reference this
-site's URL. Other hosts are unchanged and must allow cross-origin access. The
-rewrite must preserve HTTP range requests; verify this on Render after deployment.
+site's URL.
+
+The two bundled Swiss WMS hosts (`wms.geo.ti.ch` and `wms.geo.admin.ch`) are
+routed through same-origin Render rewrites. The app rewrites tiles, legends,
+GetCapabilities requests, and GetFeatureInfo URLs only for hosts configured in
+`VITE_INTELLIGEO_WMS_PROXY_ROUTES`; arbitrary external hosts remain unchanged and
+must send permissive CORS headers. Other hosts are unchanged and must allow
+cross-origin access. Range rewrites must preserve HTTP range requests; verify the
+Render deployment after changes.
 
 ## Post-Deployment Checks
 

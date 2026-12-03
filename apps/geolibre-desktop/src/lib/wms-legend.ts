@@ -7,6 +7,7 @@ import {
   stripOgcOperationParams,
 } from "../components/layout/add-data/helpers";
 import { WMS_PROXY_PATH } from "../components/layout/add-data/constants";
+import { proxyHostedWmsUrl } from "@geolibre/map";
 
 /** One legend image for a single WMS layer. */
 export interface WmsLegendEntry {
@@ -177,7 +178,8 @@ export async function resolveWmsLegends(
   return source.layers.map((layer, index) => {
     const style = source.styles[index] ?? "";
     const advertised = doc ? findCapabilitiesLegendUrl(doc, layer, style, source.endpoint) : null;
-    return { layer, url: advertised ?? wmsGetLegendGraphicUrl(source, layer, style) };
+    const url = advertised ?? wmsGetLegendGraphicUrl(source, layer, style);
+    return { layer, url: proxyHostedWmsUrl(url) };
   });
 }
 

@@ -30,6 +30,7 @@ import {
   WMS_PROXY_PATH,
 } from "./constants";
 import type { DelimitedTextDelimiter } from "./types";
+import { proxyHostedWmsUrl } from "@geolibre/map";
 
 export function createLayerId(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -425,7 +426,7 @@ export async function fetchCapabilitiesText(
   const fetchUrl =
     isViteDevServer() && /^https?:\/\//i.test(requestUrl)
       ? `${devProxyPath}?url=${encodeURIComponent(requestUrl)}`
-      : requestUrl;
+      : proxyHostedWmsUrl(requestUrl);
   let response: Response;
   try {
     response = await fetch(fetchUrl, {

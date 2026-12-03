@@ -15,7 +15,7 @@ import {
   compileMapboxLayer,
   styleUsesUnsupportedSource,
 } from "../packages/map/src/gl-style-compiler";
-import { proxyWmsTiles } from "../packages/map/src/wms-proxy";
+import { proxyHostedWmsUrl, proxyWmsTiles } from "../packages/map/src/wms-proxy";
 import { resolveTextFontFromStyleLayers } from "../packages/map/src/text-font";
 import { MAPBOX_CAPABILITIES, redactMapboxError } from "../packages/map/src/mapbox-engine";
 import { MAPLIBRE_CAPABILITIES } from "../packages/map/src/map-engine";
@@ -281,6 +281,18 @@ describe("Mapbox native layer compilation", () => {
     assert.ok(proxied.startsWith("/__geolibre_wms_proxy?url=https%3A%2F%2Fexample.gov"));
     // The bbox placeholder must survive encoding so the map still fills it in.
     assert.ok(proxied.includes("{bbox-epsg-3857}"));
+  });
+  it("rewrites configured hosted WMS hosts to same-origin proxy routes", () => {
+    const routes = {
+      "wms.geo.ti.ch": "/__geolibre_wms_ti",
+      "wms.geo.admin.ch": "/__geolibre_wms_admin",
+    };
+    const tile = "https://wms.geo.ti.ch/service?bbox={bbox-epsg-3857}&x=1";
+    assert.equal(
+      proxyHostedWmsUrl(tile, routes),
+      "/__geolibre_wms_ti/service?bbox={bbox-epsg-3857}&x=1",
+    );
+    assert.equal(proxyHostedWmsUrl("https://other.example/wms", routes), "https://other.example/wms");
   });
   it("uses Mapbox's native GeoJSON path even for plugin-owned in-memory vector data", () => {
     const layer = geojsonLayer({ id: "external" });

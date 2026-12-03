@@ -52,6 +52,12 @@ export {
   type FeatureSelectionShape,
 } from "./feature-selection";
 export {
+  proxyHostedWmsUrl,
+  proxyWmsTileUrl,
+  proxyWmsTiles,
+  type HostedWmsProxyRoutes,
+} from "./wms-proxy";
+export {
   cancelActiveFeatureSelection,
   FEATURE_SELECTION_CANCEL_EVENT,
   FEATURE_SELECTION_FINISH_EVENT,

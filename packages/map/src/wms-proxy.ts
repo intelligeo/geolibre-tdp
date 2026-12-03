@@ -30,6 +30,38 @@ export function proxyWmsTileUrl(tileUrl: string): string {
   return `${WMS_PROXY_PATH}?url=${encodedUrl}`;
 }
 
+export type HostedWmsProxyRoutes = Record<string, string>;
+
+/** Resolve deployment-configured same-origin routes for external WMS hosts. */
+export function proxyHostedWmsUrl(
+  url: string,
+  routes: HostedWmsProxyRoutes | null = null,
+): string {
+  const configured = routes ?? (() => {
+    if (typeof window === "undefined") return null;
+    const deployment = (
+      window as unknown as {
+        __GEOLIBRE_DEPLOYMENT_ENV__?: Record<string, unknown>;
+      }
+    ).__GEOLIBRE_DEPLOYMENT_ENV__;
+    const value = deployment?.VITE_INTELLIGEO_WMS_PROXY_ROUTES;
+    if (typeof value !== "string") return null;
+    try {
+      const parsed = JSON.parse(value);
+      return parsed && typeof parsed === "object" ? parsed as HostedWmsProxyRoutes : null;
+    } catch {
+      return null;
+    }
+  })();
+  if (!configured) return url;
+  for (const [host, prefix] of Object.entries(configured)) {
+    if (!/^https?:\/\//i.test(url) || !/^\//.test(prefix)) continue;
+    const originPattern = new RegExp(`^https?://${host.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=/|\\?|$)`, "i");
+    if (originPattern.test(url)) return prefix + url.replace(originPattern, "");
+  }
+  return url;
+}
+
 /**
  * The tile templates a renderer should request for a raster layer: WMS tiles
  * are proxied while the dev server hosts the app, everything else is returned
@@ -40,6 +72,9 @@ export function proxyWmsTiles(
   tiles: string[],
   dev: boolean = isViteDevServer(),
 ): string[] {
-  if (layerType !== "wms" || !dev) return tiles;
-  return tiles.map((tile) => (/^https?:\/\//i.test(tile) ? proxyWmsTileUrl(tile) : tile));
+  if (layerType !== "wms") return tiles;
+  if (dev) {
+    return tiles.map((tile) => (/^https?:\/\//i.test(tile) ? proxyWmsTileUrl(tile) : tile));
+  }
+  return tiles.map((tile) => (/^https?:\/\//i.test(tile) ? proxyHostedWmsUrl(tile) : tile));
 }

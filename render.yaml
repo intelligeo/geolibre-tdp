@@ -21,6 +21,8 @@
       ],
       "routes": [
         { "type": "rewrite", "source": "/ticino-cog/*", "destination": "https://data.geo.ti.ch/cog/*" },
+        { "type": "rewrite", "source": "/__geolibre_wms_ti/*", "destination": "https://wms.geo.ti.ch/*" },
+        { "type": "rewrite", "source": "/__geolibre_wms_admin/*", "destination": "https://wms.geo.admin.ch/*" },
         { "type": "rewrite", "source": "/*", "destination": "/index.html" }
       ]
     }

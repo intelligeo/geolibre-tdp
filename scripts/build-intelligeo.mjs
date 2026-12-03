@@ -35,6 +35,10 @@ const deployment = {
   VITE_GEOLIBRE_APP_NAME: "IntelliGeo",
   VITE_GEOLIBRE_SERVICES: JSON.stringify(services),
   VITE_INTELLIGEO_TICINO_COG_PROXY: "1",
+  VITE_INTELLIGEO_WMS_PROXY_ROUTES: JSON.stringify({
+    "wms.geo.ti.ch": "/__geolibre_wms_ti",
+    "wms.geo.admin.ch": "/__geolibre_wms_admin",
+  }),
 };
 writeFileSync(
   resolve(root, "apps/geolibre-desktop/dist/geolibre-runtime-config.js"),

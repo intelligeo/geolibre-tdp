@@ -5,6 +5,7 @@ import {
   isPlanetaryComputerLayer,
 } from "@geolibre/core";
 import { DEFAULT_IDENTIFY_ALL_LABELS, type MapCanvasIdentifyAllLabels } from "./identify-all-popup";
+import { proxyHostedWmsUrl } from "./wms-proxy";
 
 // Identify sources other than rendered vector features: WMS GetFeatureInfo,
 // the DuckDB and Time Slider plugin bridges, and pixel readings. Engine-neutral
@@ -348,7 +349,9 @@ export function setWmsIdentifyFetcher(fetcher: WmsIdentifyFetcher | null): void 
 // requests (to dodge CORS in the browser). A hosted web build uses the raw URL,
 // so a WMS server lacking CORS headers needs the deployment's own proxy.
 function proxyWmsRequestUrl(url: string): string {
-  return isViteDevServer() ? `${WMS_PROXY_PATH}?url=${encodeURIComponent(url)}` : url;
+  return isViteDevServer()
+    ? `${WMS_PROXY_PATH}?url=${encodeURIComponent(url)}`
+    : proxyHostedWmsUrl(url);
 }
 
 function fetchWmsIdentifyResponse(url: string, signal: AbortSignal): Promise<Response> {
