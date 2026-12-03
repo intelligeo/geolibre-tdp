@@ -826,6 +826,69 @@ describe("CesiumEngine terrain correction", () => {
 });
 
 describe("CesiumEngine terrain", () => {
+  it("uses configured Swiss terrain without an Ion token and credits the source", async () => {
+    const fakes = makeViewer();
+    const cesium = makeCesium();
+    let requestedOptions: unknown;
+    const errorEvent = new Event();
+    const errors: string[] = [];
+    cesium.CesiumTerrainProvider.fromUrl = async (url, options) => {
+      requestedOptions = options;
+      return { kind: "swiss-terrain", url, errorEvent } as never;
+    };
+    const engine = new CesiumEngine(cesium, fakes.viewer, {
+      worldTerrainAvailable: false,
+      defaultTerrain: { url: "https://terrain.example/v1/", credit: "swisstopo" },
+      onDiagnostic: (event) => errors.push(event.message),
+    });
+    assert.equal(await engine.enableWorldTerrain(), true);
+    assert.deepEqual(fakes.viewer.terrainProvider, {
+      kind: "swiss-terrain",
+      url: "https://terrain.example/v1/",
+      errorEvent,
+    });
+    assert.deepEqual(requestedOptions, { credit: "swisstopo", requestVertexNormals: true });
+    errorEvent.raiseEvent({ message: "tile failed" });
+    assert.match(errors[0], /tile failed/);
+    engine.setTerrainEnabled(false);
+    errorEvent.raiseEvent({ message: "late failure" });
+    assert.equal(errors.length, 1);
+    engine.destroy();
+  });
+
+  it("reports a default terrain failure and leaves terrain disabled", async () => {
+    const fakes = makeViewer();
+    const cesium = makeCesium();
+    cesium.CesiumTerrainProvider.fromUrl = async () => {
+      throw new Error("terrain unavailable");
+    };
+    const errors: string[] = [];
+    const engine = new CesiumEngine(cesium, fakes.viewer, {
+      worldTerrainAvailable: false,
+      defaultTerrain: { url: "https://terrain.example/v1/", credit: "swisstopo" },
+      onDiagnostic: (event) => errors.push(event.message),
+    });
+    assert.equal(await engine.enableWorldTerrain(), false);
+    assert.equal(engine.isTerrainEnabled(), false);
+    assert.match(errors[0], /terrain unavailable/);
+    engine.destroy();
+  });
+
+  it("keeps an explicitly selected Ion terrain ahead of the deployment default", async () => {
+    const fakes = makeViewer();
+    const engine = new CesiumEngine(makeCesium(), fakes.viewer, {
+      worldTerrainAvailable: true,
+      ionToken: "test-token",
+      terrainIonAssetId: 123,
+      defaultTerrain: { url: "https://terrain.example/v1/", credit: "swisstopo" },
+    });
+    assert.equal(await engine.enableWorldTerrain(), true);
+    assert.deepEqual(fakes.viewer.terrainProvider, {
+      kind: "ion-terrain",
+      resource: { kind: "ion-resource", assetId: 123, token: "test-token" },
+    });
+    engine.destroy();
+  });
   it("routes the Terrain menu and project restore through the terrain engine", async () => {
     const fakes = makeViewer();
     const engine = new CesiumEngine(makeCesium(), fakes.viewer);

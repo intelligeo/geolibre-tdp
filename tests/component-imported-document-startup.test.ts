@@ -87,22 +87,29 @@ it("seeds the default browser workspace with planning and Swiss basemap layers",
     assert.deepEqual(
       layers.map(({ name, visible }) => [name, visible]),
       [
-        ["Pianificazione comunale", true],
         ["Pericolo di alluvionamento", false],
         ["Fermate dei trasporti pubblici", false],
-        ["Piani regolatori (TI-028b.1)", false],
+        ["Piani regolatori (Tegna)", false],
+        ["Registro fondiario RDPP", false],
         ["CH-052.1 Piano di base–MU–CH (a colori)", false],
         ["SWISSIMAGE", false],
         ["Carta nazionale (colori)", false],
         ["Carta nazionale (grigi)", false],
       ],
     );
-    const plans = layers.find((layer) => layer.name === "Piani regolatori (TI-028b.1)");
+    const plans = layers.find((layer) => layer.name === "Piani regolatori (Tegna)");
     assert.ok(plans);
     assert.equal(
       (plans.source as Record<string, unknown>).layers,
-      "ti.028b_1.piani_regolatori_ti",
+      "ti.028b_1.ch08u48a",
     );
+    const registry = layers.find((layer) => layer.name === "Registro fondiario RDPP");
+    assert.ok(registry);
+    assert.equal(
+      (registry.source as Record<string, unknown>).layers,
+      "ch_051_1_v1_7_piano_registro_fondiario_crdpp",
+    );
+    assert.equal(registry.type, "wms");
     const ch052 = layers.find((layer) => layer.name === "CH-052.1 Piano di base–MU–CH (a colori)");
     assert.ok(ch052);
     assert.equal(
@@ -120,6 +127,18 @@ it("seeds the default browser workspace with planning and Swiss basemap layers",
     assert.equal(useAppStore.getState().isDirty, false);
   } finally {
     hook.unmount();
+  }
+});
+
+it("selects the Swiss globe background for the IntelliGeo deployment", () => {
+  Reflect.set(window, "__GEOLIBRE_DEPLOYMENT_ENV__", { VITE_INTELLIGEO_SWISS_GLOBE: "1" });
+  const hook = renderHook(() => useStartupProject());
+  try {
+    assert.equal(useAppStore.getState().preferences.map.cesiumBasemap, "swiss");
+    assert.equal(useAppStore.getState().preferences.map.terrainEnabled, false);
+  } finally {
+    hook.unmount();
+    Reflect.deleteProperty(window, "__GEOLIBRE_DEPLOYMENT_ENV__");
   }
 });
 

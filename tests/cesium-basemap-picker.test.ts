@@ -52,6 +52,11 @@ describe("Cesium basemap choices", () => {
   });
 
   it("resolves overrides independently from the MapLibre background", () => {
+    assert.deepEqual(basemapToCesiumImagery(undefined, "swiss"), { kind: "default" });
+    assert.equal(availableCesiumBasemap("swiss", false), "swiss");
+    const swiss = createEmptyProject();
+    swiss.preferences!.map.cesiumBasemap = "swiss";
+    assert.equal(parseProject(serializeProject(swiss)).preferences?.map.cesiumBasemap, "swiss");
     assert.deepEqual(basemapToCesiumImagery("geolibre://blank", "natural-earth"), {
       kind: "natural-earth",
     });

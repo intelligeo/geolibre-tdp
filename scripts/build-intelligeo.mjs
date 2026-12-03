@@ -23,6 +23,10 @@ run(process.execPath, [
   "tests/component-wms-source.test.ts",
   "tests/add-data-helpers.test.ts",
   "tests/startup-project-settings.test.ts",
+  "tests/cesium-swiss-background.test.ts",
+  "tests/cesium-basemap-picker.test.ts",
+  "tests/cesium-engine.test.ts",
+  "tests/component-imported-document-startup.test.ts",
 ]);
 run(npm, ["run", "build", "-w", "@geolibre/embed"]);
 run(process.execPath, ["scripts/lite-build.mjs"], {
@@ -35,6 +39,7 @@ const deployment = {
   VITE_GEOLIBRE_APP_NAME: "IntelliGeo",
   VITE_GEOLIBRE_SERVICES: JSON.stringify(services),
   VITE_INTELLIGEO_TICINO_COG_PROXY: "1",
+  VITE_INTELLIGEO_SWISS_GLOBE: "1",
   VITE_INTELLIGEO_WMS_PROXY_ROUTES: JSON.stringify({
     "wms.geo.ti.ch": "/__geolibre_wms_ti",
     "wms.geo.admin.ch": "/__geolibre_wms_admin",

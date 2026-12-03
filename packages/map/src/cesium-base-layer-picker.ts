@@ -10,6 +10,7 @@ import type {
   CesiumWidgetControlHandle,
   CesiumWidgetControlLabels,
 } from "./cesium-widget-controls";
+import { swissGlobeEnabled } from "./cesium-swiss-background";
 
 /**
  * Native Cesium picker chrome with GeoLibre retaining ownership of the scene.
@@ -58,9 +59,11 @@ export class CesiumBaseLayerPickerControl implements CesiumWidgetControlHandle {
     }
     for (const enabled of [false, true]) {
       const name = enabled
-        ? this.hasIonToken
-          ? "Cesium World Terrain"
-          : "Mapzen Terrarium"
+        ? swissGlobeEnabled()
+          ? "swisstopo Terrain"
+          : this.hasIonToken
+            ? "Cesium World Terrain"
+            : "Mapzen Terrarium"
         : "WGS84 Ellipsoid";
       const model = new ProviderViewModel({
         name,

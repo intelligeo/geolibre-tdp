@@ -28,6 +28,7 @@ import { BLANK_BASEMAP, DEFAULT_BASEMAP } from "./types";
 /** Stable project IDs and the corresponding Cesium bundled thumbnails / ion assets. */
 export const CESIUM_BASEMAPS = [
   { id: "project", name: "Project basemap", icon: "naturalEarthII.png" },
+  { id: "swiss", name: "SWISSIMAGE / swissBUILDINGS3D", icon: "ArcGisMapServiceWorldImagery.png" },
   { id: "natural-earth", name: "Natural Earth II", icon: "naturalEarthII.png" },
   { id: "bing-aerial", name: "Bing Maps Aerial", icon: "bingAerial.png", assetId: 2 },
   {
@@ -325,6 +326,7 @@ export function basemapToCesiumImagery(
     };
   }
   if (entry && "assetId" in entry) return { kind: "ion", assetId: entry.assetId };
+  if (cesiumBasemap === "swiss") return { kind: "default" };
   if (cesiumBasemap === "natural-earth") return { kind: "natural-earth" };
   if (cesiumBasemap === "osm") return toImagery(STREETS);
   if (styleUrl === BLANK_BASEMAP) return { kind: "none" };

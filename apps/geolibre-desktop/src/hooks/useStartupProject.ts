@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { buildWmsLayer, buildWmtsLayer } from "../components/layout/add-data/apply-service";
 import { dataUrlParameters, serviceUrlParameter, stacUrlParameter } from "../lib/data-url";
 import { isTauri } from "../lib/is-tauri";
+import { readDeploymentEnvValue } from "../lib/deployment-env";
 import { notify } from "../lib/notify";
 import { isViewerLayout } from "./useLayoutOptions";
 import { projectUrlFromLocation } from "../lib/project-url";
@@ -103,7 +104,13 @@ function applyDefaultWorkspace(
     },
     preferences: {
       ...state.preferences,
-      map: { ...state.preferences.map, projection: workspace.projection },
+      map: {
+        ...state.preferences.map,
+        projection: workspace.projection,
+        ...(readDeploymentEnvValue("VITE_INTELLIGEO_SWISS_GLOBE") === "1"
+          ? { cesiumBasemap: "swiss" as const }
+          : {}),
+      },
     },
   }));
 }
@@ -127,11 +134,6 @@ function seedStartupLayers(): Set<string> {
   if (!configuredLayers && !isTauri()) {
     const wmsLayers = [
       {
-        name: "Pianificazione comunale",
-        layers: "ch_073b_1_v1_2_piani_utilizzazione_comunali_zone_base",
-        visible: true,
-      },
-      {
         name: "Pericolo di alluvionamento",
         layers: "ti_034_1_v1_0_carta_pericoli_gradi_a_alluvionamento_corso_acqua_principale",
         visible: false,
@@ -142,8 +144,13 @@ function seedStartupLayers(): Set<string> {
         visible: false,
       },
       {
-        name: "Piani regolatori (TI-028b.1)",
-        layers: "ti.028b_1.piani_regolatori_ti",
+        name: "Piani regolatori (Tegna)",
+        layers: "ti.028b_1.ch08u48a",
+        visible: false,
+      },
+      {
+        name: "Registro fondiario RDPP",
+        layers: "ch_051_1_v1_7_piano_registro_fondiario_crdpp",
         visible: false,
       },
       {

@@ -11,6 +11,15 @@ import {
 import type { CesiumWidget, ImageryLayer } from "@cesium/engine";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { applyBasemapAppearance, applyBasemapImagery } from "./cesium-basemap";
+import {
+  addSwissImage,
+  createSwissBuildings,
+  SWISS_BUILDINGS_URL,
+  SWISS_CREDIT,
+  SWISS_IMAGE_URL,
+  SWISS_TERRAIN_URL,
+  swissGlobeEnabled,
+} from "./cesium-swiss-background";
 import { isSameView } from "./cesium-camera";
 import { installCesiumInteractions } from "./cesium-interactions";
 import { CesiumEngine } from "./cesium-engine";
@@ -184,6 +193,7 @@ export const CesiumCanvas = memo(function CesiumCanvas({
   // the stack. Tracked so a basemap change replaces exactly these and leaves
   // the data layers above them alone.
   const baseImageryLayersRef = useRef<ImageryLayer[]>([]);
+  const swissBuildingsRef = useRef<ReturnType<typeof createSwissBuildings> | null>(null);
   // Flips true once the viewer exists so the store-driven apply effects re-run
   // and drive the freshly created camera.
   const [ready, setReady] = useState(false);
@@ -205,6 +215,14 @@ export const CesiumCanvas = memo(function CesiumCanvas({
   controlLabelsRef.current = controlLabels;
   const onMapDiagnosticEventRef = useRef(onMapDiagnosticEvent);
   onMapDiagnosticEventRef.current = onMapDiagnosticEvent;
+
+  function reportSwissError(message: string, url: string): void {
+    if (onMapDiagnosticEventRef.current) {
+      onMapDiagnosticEventRef.current({ message, source: "cesium", url });
+    } else {
+      console.error(`[GeoLibre] ${message}`, url);
+    }
+  }
 
   // No pane id means this globe *is* the primary map area, not a pane beside it.
   const isPrimary = viewId === undefined;
@@ -256,6 +274,7 @@ export const CesiumCanvas = memo(function CesiumCanvas({
   // the way `layers` is.
   const basemapStyleUrl = useAppStore((s) => s.basemapStyleUrl);
   const cesiumBasemap = useAppStore((s) => s.preferences.map.cesiumBasemap);
+  const swissBackground = cesiumBasemap === "swiss";
   const terrainEnabled = useAppStore((s) => s.preferences.map.terrainEnabled);
   const terrainIonAssetId = useAppStore((s) => s.preferences.map.terrainIonAssetId);
   // Select only the fields the globe applies: setPreferences replaces the whole
@@ -281,6 +300,7 @@ export const CesiumCanvas = memo(function CesiumCanvas({
   // first tile requests, and flashing a hybrid basemap as its overlay is torn
   // down and re-added.
   const appliedImageryRef = useRef<CesiumBasemapImagery | null>(null);
+  const appliedSwissBackgroundRef = useRef(false);
 
   // The basemap's visibility and opacity (the layer panel's Background row).
   // Read through refs as well so the dependency-free mount effect can apply the
@@ -301,6 +321,7 @@ export const CesiumCanvas = memo(function CesiumCanvas({
     );
     engineInstanceRef.current?.setBasemapVisible(basemapVisibleRef.current);
     engineInstanceRef.current?.setBasemapOpacity(basemapOpacityRef.current);
+    swissBuildingsRef.current?.setAppearance(basemapVisibleRef.current, basemapOpacityRef.current);
   }
 
   // Replace the globe's base imagery with the current basemap.
@@ -313,8 +334,13 @@ export const CesiumCanvas = memo(function CesiumCanvas({
     // (OpenFreeMap liberty and bright share the streets analogue) through
     // separate descriptor objects, and rebuilding an identical provider costs a
     // flash and a round of re-requested tiles for no visible change.
-    if (appliedImageryRef.current && sameCesiumImagery(appliedImageryRef.current, imagery)) return;
+    if (
+      appliedImageryRef.current &&
+      sameCesiumImagery(appliedImageryRef.current, imagery) &&
+      appliedSwissBackgroundRef.current === swissBackground
+    ) return;
     appliedImageryRef.current = imagery;
+    appliedSwissBackgroundRef.current = swissBackground;
     baseImageryLayersRef.current = applyBasemapImagery(
       Cesium,
       viewer,
@@ -322,6 +348,13 @@ export const CesiumCanvas = memo(function CesiumCanvas({
       imagery,
       ionTokenRef.current?.trim() || undefined,
     );
+    if (swissBackground) {
+      baseImageryLayersRef.current.push(
+        addSwissImage(Cesium, viewer, baseImageryLayersRef.current.length, (message) => {
+          reportSwissError(`SWISSIMAGE: ${message}`, SWISS_IMAGE_URL);
+        }),
+      );
+    }
     // Fresh layers start shown and fully opaque, so carry the store's
     // visibility/opacity straight onto them.
     applyBasemapLook();
@@ -421,6 +454,9 @@ export const CesiumCanvas = memo(function CesiumCanvas({
           terrainIonAssetId: useAppStore.getState().preferences.map.terrainIonAssetId,
           viewId: viewIdRef.current,
           worldTerrainAvailable: Boolean(token),
+          defaultTerrain: swissGlobeEnabled()
+            ? { url: SWISS_TERRAIN_URL, credit: SWISS_CREDIT }
+            : undefined,
           onDiagnostic: (event) => onMapDiagnosticEventRef.current?.(event),
         });
         engineInstanceRef.current = engine;
@@ -557,6 +593,7 @@ export const CesiumCanvas = memo(function CesiumCanvas({
       // the handles so a remount starts from an empty stack and redraws.
       baseImageryLayersRef.current = [];
       appliedImageryRef.current = null;
+      appliedSwissBackgroundRef.current = false;
       if (viewId === undefined) {
         // The host's own destroy() removes every control it holds, these
         // included; dropping the handles here is what stops the label effect
@@ -583,7 +620,22 @@ export const CesiumCanvas = memo(function CesiumCanvas({
     if (!ready) return;
     applyBasemap();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, basemapImagery]);
+  }, [ready, basemapImagery, swissBackground]);
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    const Cesium = cesiumRef.current;
+    if (!ready || !swissBackground || !viewer || !Cesium) return;
+    const buildings = createSwissBuildings(Cesium, viewer, (message) => {
+      reportSwissError(`Swiss buildings: ${message}`, SWISS_BUILDINGS_URL);
+    });
+    swissBuildingsRef.current = buildings;
+    buildings.setAppearance(basemapVisibleRef.current, basemapOpacityRef.current);
+    return () => {
+      buildings.dispose();
+      if (swissBuildingsRef.current === buildings) swissBuildingsRef.current = null;
+    };
+  }, [ready, swissBackground]);
 
   // Terrain selection uses the same saved preference as Controls → Terrain,
   // including globe panes that do not host a toolbar.

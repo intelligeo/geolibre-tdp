@@ -225,6 +225,8 @@ export interface CesiumEngineOptions {
   ionToken?: string;
   /** Project-selected Ion terrain asset, if any. */
   terrainIonAssetId?: number | null;
+  /** Deployment-selected quantized-mesh terrain used when no custom source is selected. */
+  defaultTerrain?: { url: string; credit: string };
   /**
    * Id of the `secondaryMapViews` record this globe draws, or `undefined` when
    * it *is* the primary map area. Decides which camera the engine publishes to
@@ -382,8 +384,11 @@ export class CesiumEngine implements MapEngine {
 
   private readonly worldTerrainAvailable: boolean;
   private readonly ionToken: string | undefined;
+  private readonly defaultTerrain: CesiumEngineOptions["defaultTerrain"];
+  private readonly onDiagnostic: CesiumEngineOptions["onDiagnostic"];
   private terrainEnabled = false;
   private terrainRequest = 0;
+  private removeDefaultTerrainErrorListener: (() => void) | undefined;
   private terrainExaggeration = 1;
   private terrainProvider: TerrariumTerrainProvider | null = null;
   private terrainIonAssetId: number | null;
@@ -407,6 +412,8 @@ export class CesiumEngine implements MapEngine {
     this.viewId = options.viewId;
     this.worldTerrainAvailable = options.worldTerrainAvailable ?? true;
     this.ionToken = options.ionToken?.trim() || undefined;
+    this.defaultTerrain = options.defaultTerrain;
+    this.onDiagnostic = options.onDiagnostic;
     this.terrainIonAssetId = options.terrainIonAssetId ?? null;
     this.capabilities =
       options.viewId === undefined ? CESIUM_CAPABILITIES : CESIUM_PANE_CAPABILITIES;
@@ -493,6 +500,8 @@ export class CesiumEngine implements MapEngine {
     this.stopStoryCamera();
     this.terrainRequest++;
     this.cogTerrainRequest++;
+    this.removeDefaultTerrainErrorListener?.();
+    this.removeDefaultTerrainErrorListener = undefined;
     this.terrainProvider?.destroy();
     this.cogTerrain?.dispose();
     this.drawingDispose?.();
@@ -1491,6 +1500,8 @@ export class CesiumEngine implements MapEngine {
     if (!enabled) {
       this.terrainEnabled = false;
       this.terrainRequest++;
+      this.removeDefaultTerrainErrorListener?.();
+      this.removeDefaultTerrainErrorListener = undefined;
       viewer.terrainProvider = new this.Cesium.EllipsoidTerrainProvider();
       return true;
     }
@@ -1516,33 +1527,65 @@ export class CesiumEngine implements MapEngine {
   async enableWorldTerrain(fallbackFromIon = true): Promise<boolean> {
     this.terrainEnabled = true;
     const request = ++this.terrainRequest;
+    const usesDefaultTerrain =
+      !this.cogTerrain &&
+      !(this.terrainIonAssetId !== null && this.worldTerrainAvailable) &&
+      this.defaultTerrain !== undefined;
     try {
-      const provider =
-        this.cogTerrain || !this.worldTerrainAvailable
-          ? (this.terrainProvider ??= new TerrariumTerrainProvider(
-              this.Cesium,
-              this.cogTerrain?.renderTile,
-              this.cogTerrain ? 22 : 15,
-            ))
-          : this.terrainIonAssetId !== null
-            ? await this.loadIonTerrain(this.terrainIonAssetId).catch((error: unknown) => {
-                if (!fallbackFromIon) throw error;
-                return this.Cesium.createWorldTerrainAsync();
+      const provider = this.cogTerrain
+        ? (this.terrainProvider ??= new TerrariumTerrainProvider(
+            this.Cesium,
+            this.cogTerrain.renderTile,
+            22,
+          ))
+        : this.terrainIonAssetId !== null && this.worldTerrainAvailable
+          ? await this.loadIonTerrain(this.terrainIonAssetId).catch((error: unknown) => {
+              if (!fallbackFromIon) throw error;
+              return this.Cesium.createWorldTerrainAsync();
+            })
+          : this.defaultTerrain
+            ? await this.Cesium.CesiumTerrainProvider.fromUrl(this.defaultTerrain.url, {
+                credit: this.defaultTerrain.credit,
+                requestVertexNormals: true,
               })
-            : await this.Cesium.createWorldTerrainAsync();
+            : this.worldTerrainAvailable
+              ? await this.Cesium.createWorldTerrainAsync()
+              : (this.terrainProvider ??= new TerrariumTerrainProvider(this.Cesium, undefined, 15));
       const viewer = this.live();
       // The toggle may have been reversed, or the viewer destroyed, while the
       // provider loaded; applying it then would resurrect terrain the user just
       // turned off.
       if (viewer && this.terrainEnabled && request === this.terrainRequest) {
+        this.removeDefaultTerrainErrorListener?.();
+        this.removeDefaultTerrainErrorListener = usesDefaultTerrain
+          ? provider.errorEvent.addEventListener((error) =>
+              this.reportDefaultTerrainError(error.message),
+            )
+          : undefined;
         viewer.terrainProvider = provider;
         return true;
       }
       return false;
-    } catch {
+    } catch (error) {
       // Allow a subsequent enable to retry, without resetting a newer request.
-      if (request === this.terrainRequest) this.terrainEnabled = false;
+      if (request === this.terrainRequest) {
+        this.terrainEnabled = false;
+        if (usesDefaultTerrain)
+          this.reportDefaultTerrainError(error instanceof Error ? error.message : String(error));
+      }
       return false;
+    }
+  }
+
+  private reportDefaultTerrainError(message: string): void {
+    if (this.onDiagnostic) {
+      this.onDiagnostic({
+        message: `Swiss terrain failed: ${message}`,
+        source: "cesium",
+        url: this.defaultTerrain?.url,
+      });
+    } else {
+      console.error(`[GeoLibre] Swiss terrain failed: ${message}`);
     }
   }
 
