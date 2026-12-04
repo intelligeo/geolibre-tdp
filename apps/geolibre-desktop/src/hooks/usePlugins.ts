@@ -1272,6 +1272,52 @@ export function activateTimeSliderForBinding(mapControllerRef?: RefObject<MapEng
 }
 
 /**
+ * Open a plugin's right panel from a dedicated button, activating the plugin
+ * first when it is off (a project saved without it, or the user turned it
+ * off). A second press on the open panel closes it without deactivating the
+ * plugin. Lazily loaded plugins register their panel only once their module
+ * has loaded, so the panel opens after the pending activation settles.
+ *
+ * @param pluginId - The plugin that registers the panel.
+ * @param panelId - The panel to open.
+ * @param appApi - The app API used for activation.
+ */
+export function togglePluginRightPanel(
+  pluginId: string,
+  panelId: string,
+  appApi: ReturnType<typeof createAppAPI>,
+): void {
+  if (manager.isActive(pluginId) && getActiveRightPanel() === panelId) {
+    closeRightPanel(panelId);
+    return;
+  }
+  const before = JSON.stringify(projectPluginStateSnapshot());
+  const open = () => {
+    if (manager.isActive(pluginId)) openRightPanel(panelId);
+  };
+  try {
+    const wasActive = manager.isActive(pluginId);
+    manager.activate(pluginId, appApi);
+    const pending = manager.pendingActivation(pluginId);
+    const settle = () => {
+      if (!wasActive) persistProjectPluginState(before);
+      open();
+    };
+    if (pending) {
+      void pending
+        .then((activated) => {
+          if (activated) settle();
+        })
+        .catch((error: unknown) => reportPluginError(pluginId, "toggle", error));
+      return;
+    }
+    settle();
+  } catch (error) {
+    reportPluginError(pluginId, "toggle", error);
+  }
+}
+
+/**
  * Close a binding-opened Time Slider once it has nothing left to drive (#1512).
  *
  * `activatePlugin` / `registerTemporalLayer({ bind: true })` open the dock when

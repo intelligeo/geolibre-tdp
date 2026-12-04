@@ -22,6 +22,7 @@ import {
 } from "./cesium-swiss-background";
 import { isSameView } from "./cesium-camera";
 import { installCesiumInteractions } from "./cesium-interactions";
+import { DEFAULT_IDENTIFY_ALL_LABELS, type MapCanvasIdentifyAllLabels } from "./identify-all-popup";
 import { CesiumEngine } from "./cesium-engine";
 import { consumePendingIdentifyRestore } from "./map-identify-lifecycle";
 import type { MapDiagnosticEvent } from "./map-diagnostic";
@@ -126,6 +127,8 @@ export interface CesiumCanvasProps {
   controlLabels?: CesiumWidgetControlLabels;
   /** Translated accessible label for the Identify popup close button. */
   popupCloseLabel?: string;
+  /** Translated Identify strings (WMS GetFeatureInfo loading, failure, not queryable). */
+  identifyAllLabels?: MapCanvasIdentifyAllLabels;
   /**
    * Forwards a layer that failed to load to the app's Diagnostics panel, the
    * way `MapCanvas` and `MapboxCanvas` forward their renderer failures.
@@ -177,6 +180,7 @@ export const CesiumCanvas = memo(function CesiumCanvas({
   onEngineReady,
   controlLabels,
   popupCloseLabel,
+  identifyAllLabels,
   onMapDiagnosticEvent,
 }: CesiumCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -211,6 +215,8 @@ export const CesiumCanvas = memo(function CesiumCanvas({
   onEngineReadyRef.current = onEngineReady;
   const popupCloseLabelRef = useRef(popupCloseLabel);
   popupCloseLabelRef.current = popupCloseLabel;
+  const identifyAllLabelsRef = useRef(identifyAllLabels);
+  identifyAllLabelsRef.current = identifyAllLabels;
   const controlLabelsRef = useRef(controlLabels);
   controlLabelsRef.current = controlLabels;
   const onMapDiagnosticEventRef = useRef(onMapDiagnosticEvent);
@@ -557,6 +563,7 @@ export const CesiumCanvas = memo(function CesiumCanvas({
             viewer,
             engine,
             () => popupCloseLabelRef.current ?? "Close",
+            () => identifyAllLabelsRef.current ?? DEFAULT_IDENTIFY_ALL_LABELS,
           );
 
         // Publish the engine only for the primary globe — see `engineRef`.

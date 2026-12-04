@@ -5255,7 +5255,8 @@
       "maplibre-reverse-geocode": "Reverse geocode",
       "osm-basemap": "OpenStreetMap basemap",
       "geolibre-point-cloud-annotation": "Point cloud annotation",
-      "geolibre-earthaccess": "NASA Earthaccess"
+      "geolibre-earthaccess": "NASA Earthaccess",
+      "geolibre-ticino-geoservices": "Ticino Geoservices"
     },
     "fileDrop": {
       "overlayTitle": "Drop vector or raster files here to add layers",
@@ -11684,7 +11685,8 @@
       "m1": "1 minute",
       "m5": "5 minutes",
       "m15": "15 minutes"
-    }
+    },
+    "ticinoGeoservices": "Ticino geoservices"
   },
   "timeSliderSymbology": {
     "bands": "Bands",
@@ -13226,6 +13228,53 @@
       "windowFeatureCount_other": "{{count}} features",
       "fullRange": "Full range",
       "resetWindow": "Reset to single step"
+    },
+    "geolibre-ticino-geoservices": {
+      "errorTimeout": "The service did not answer within 30 seconds. It may be overloaded or unreachable from this network.",
+      "errorHttp": "The service answered with HTTP status {{status}}.",
+      "errorException": "The service reported an error: {{message}}",
+      "errorInvalid": "The service did not return a valid WMS capabilities document.",
+      "errorNetwork": "The service could not be reached. Check the network connection and that wms.geo.ti.ch is not blocked by a firewall or proxy.",
+      "hint": "Live catalog of the Canton Ticino WMS. Add any number of layers as overlays, or choose one as the Ticino basemap: it goes beneath every other layer, and only one is active at a time.",
+      "searchLabel": "Search layers",
+      "searchPlaceholder": "Title, layer code or description",
+      "treeLabel": "Ticino WMS layers",
+      "actionError": "The layer could not be changed: {{message}}",
+      "conditionsTitle": "Access conditions",
+      "accessConstraints": "The service declares the access constraint: “{{text}}”.",
+      "fees": "Fees: {{text}}",
+      "termsSummary": "The canton's terms of use make publicly accessible geodata (access level A) free to use and require citing the source; datasets with restricted access (levels B and C) have their own conditions, and excessive use may be limited. Check the conditions before publishing or reusing the data.",
+      "attribution": "Required source reference: {{text}}",
+      "termsLink": "Terms of use",
+      "documentationLink": "Service documentation",
+      "noBasemap": "No Ticino basemap selected.",
+      "removeBasemap": "Remove basemap",
+      "basemapRemoved": "The Ticino basemap was removed.",
+      "currentBasemap": "Ticino basemap: {{title}}",
+      "collapse": "Hide the sublayers of {{title}}",
+      "expand": "Show the sublayers of {{title}}",
+      "groupMeta_one": "group of {{count}} sublayer",
+      "groupMeta_other": "group of {{count}} sublayers",
+      "queryable": "queryable",
+      "notQueryable": "not queryable",
+      "crsUnsupported": "Not offered in EPSG:3857, so it cannot be drawn on this map.",
+      "overlayOn": "Overlay ✓",
+      "overlayOff": "Add",
+      "overlayAria": "Show {{title}} as an overlay",
+      "basemapOn": "Basemap ✓",
+      "basemapOff": "Use as basemap",
+      "basemapAria": "Use {{title}} as the Ticino basemap",
+      "overlayRemoved": "Removed {{title}}.",
+      "overlayAdded": "Added {{title}} as an overlay.",
+      "basemapSet": "{{title}} is now the Ticino basemap.",
+      "noResults": "No layers match “{{query}}”.",
+      "results_one": "{{count}} matching layer.",
+      "results_other": "{{count}} matching layers.",
+      "loaded_one": "Service available: {{count}} layer.",
+      "loaded_other": "Service available: {{count}} layers.",
+      "loading": "Loading the catalog from wms.geo.ti.ch…",
+      "retry": "Retry",
+      "errorTitle": "The Ticino WMS catalog could not be loaded."
     }
   },
   "arcgisService": {

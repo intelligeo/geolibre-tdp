@@ -533,3 +533,86 @@ it("filters pixel hits removed from identifyLayerIds mid-flight and applies laye
   assert.ok(text.includes("Band 1"), `expected visible Band 1 row in "${text}"`);
   assert.ok(!text.includes("2025-01-01"), `expected hidden Date field omitted in "${text}"`);
 });
+
+it("queries queryable WMS layers with GetFeatureInfo on the globe and renders values as text", async () => {
+  const f = setup();
+  f.setIdentifyHits(false);
+  const wms = (id: string, queryable: boolean): GeoLibreLayer => ({
+    id,
+    name: `WMS ${id}`,
+    type: "wms",
+    source: {
+      type: "raster",
+      url: "https://wms.geo.ti.ch/service",
+      layers: id,
+      version: "1.3.0",
+      crs: "EPSG:3857",
+      ...(queryable ? {} : { queryable: false }),
+    },
+    metadata: {},
+    visible: true,
+    opacity: 1,
+    style: { ...DEFAULT_LAYER_STYLE },
+  });
+  useAppStore.setState({
+    layers: [wms("shade", false), wms("roads", true)],
+    identifyLayerId: IDENTIFY_ALL_LAYERS_ID,
+    identifyLayerIds: null,
+  });
+  const urls: string[] = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    urls.push(String(input));
+    return new Response(
+      JSON.stringify({
+        type: "FeatureCollection",
+        features: [{ id: "r.1", properties: { Nome: "<b onmouseover=x>Via</b>" } }],
+      }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
+  }) as typeof fetch;
+  try {
+    f.click();
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    await new Promise<void>((resolve) => setImmediate(resolve));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+  assert.equal(urls.length, 1, "the queryable=0 layer is not queried");
+  const url = new URL(urls[0]);
+  assert.equal(url.searchParams.get("QUERY_LAYERS"), "roads");
+  assert.equal(url.searchParams.get("CRS"), "EPSG:3857");
+  assert.equal(url.searchParams.get("INFO_FORMAT"), "application/json");
+  const popup = f.document.querySelector(".geolibre-identify-popup")!;
+  assert.ok(popup.textContent?.includes("WMS roads"));
+  assert.ok(popup.textContent?.includes("<b onmouseover=x>Via</b>"), "the value stays text");
+  assert.equal(popup.querySelector("b"), null, "no markup from the service");
+});
+
+it("says a non-queryable WMS target has no feature information on the globe", () => {
+  const f = setup();
+  f.setIdentifyHits(false);
+  useAppStore.setState({
+    layers: [
+      {
+        id: "shade",
+        name: "Shade",
+        type: "wms",
+        source: {
+          type: "raster",
+          url: "https://wms.geo.ti.ch/service",
+          layers: "s",
+          queryable: false,
+        },
+        metadata: {},
+        visible: true,
+        opacity: 1,
+        style: { ...DEFAULT_LAYER_STYLE },
+      },
+    ],
+    identifyLayerId: "shade",
+  });
+  f.click();
+  const popup = f.document.querySelector(".geolibre-identify-popup")!;
+  assert.ok(popup.textContent?.includes("does not provide feature information"));
+});

@@ -7,6 +7,7 @@ import {
 import { useEffect, useMemo, type ComponentType, type ReactElement, type RefObject } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useCesiumIonToken } from "../../hooks/useCesiumIonToken";
+import { useIdentifyAllLabels } from "../../hooks/desktop-shell/useIdentifyAllLabels";
 import { ensureCesiumToolbarStylesLoaded } from "../../lib/lazy-plugin-styles";
 import { openSettingsSection } from "./SettingsDialog";
 
@@ -83,6 +84,7 @@ export function PrimaryCesiumCanvas({
 }: PrimaryCesiumCanvasProps) {
   const { t } = useTranslation();
   const ionToken = useCesiumIonToken();
+  const identifyAllLabels = useIdentifyAllLabels(t);
   useEffect(() => {
     void ensureCesiumToolbarStylesLoaded();
   }, []);
@@ -122,6 +124,7 @@ export function PrimaryCesiumCanvas({
         onEngineReady={onEngineReady}
         controlLabels={controlLabels}
         popupCloseLabel={t("common.close")}
+        identifyAllLabels={identifyAllLabels}
         onMapDiagnosticEvent={onMapDiagnosticEvent}
       />
       {ionToken ? null : <CesiumTokenHint />}

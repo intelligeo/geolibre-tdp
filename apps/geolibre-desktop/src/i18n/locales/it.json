@@ -5255,7 +5255,8 @@
       "maplibre-reverse-geocode": "Geocodifica inversa",
       "osm-basemap": "Mappa di base OpenStreetMap",
       "geolibre-point-cloud-annotation": "Annotazione point cloud",
-      "geolibre-earthaccess": "NASA Earthaccess"
+      "geolibre-earthaccess": "NASA Earthaccess",
+      "geolibre-ticino-geoservices": "Geoservizi Ticino"
     },
     "fileDrop": {
       "overlayTitle": "Trascina qui file vettoriali o raster per aggiungere layer",
@@ -11614,7 +11615,8 @@
       "m1": "1 minuto",
       "m5": "5 minuti",
       "m15": "15 minuti"
-    }
+    },
+    "ticinoGeoservices": "Geoservizi Ticino"
   },
   "timeSliderSymbology": {
     "bands": "Bande",
@@ -13220,6 +13222,53 @@
       "windowFeatureCount_other": "{{count}} elementi",
       "fullRange": "Intervallo completo",
       "resetWindow": "Torna al passo singolo"
+    },
+    "geolibre-ticino-geoservices": {
+      "errorTimeout": "Il servizio non ha risposto entro 30 secondi. Potrebbe essere sovraccarico o non raggiungibile da questa rete.",
+      "errorHttp": "Il servizio ha risposto con lo stato HTTP {{status}}.",
+      "errorException": "Il servizio ha segnalato un errore: {{message}}",
+      "errorInvalid": "Il servizio non ha restituito un documento WMS GetCapabilities valido.",
+      "errorNetwork": "Impossibile raggiungere il servizio. Verifica la connessione di rete e che wms.geo.ti.ch non sia bloccato da un firewall o da un proxy.",
+      "hint": "Catalogo in tempo reale del WMS del Cantone Ticino. Aggiungi quanti livelli vuoi come sovrapposizioni, oppure scegline uno come mappa di base Ticino: viene posta sotto tutti gli altri livelli e ne ? attiva una sola alla volta.",
+      "searchLabel": "Cerca livelli",
+      "searchPlaceholder": "Titolo, codice del livello o descrizione",
+      "treeLabel": "Livelli WMS del Cantone Ticino",
+      "actionError": "Impossibile modificare il livello: {{message}}",
+      "conditionsTitle": "Condizioni di accesso",
+      "accessConstraints": "Il servizio dichiara il vincolo di accesso: ?{{text}}?.",
+      "fees": "Tariffe: {{text}}",
+      "termsSummary": "Le condizioni di utilizzo del Cantone consentono di usare liberamente i geodati pubblicamente accessibili (livello di accesso A) con l'obbligo di citare la fonte; i set di dati ad accesso limitato (livelli B e C) hanno condizioni proprie e un uso eccessivo pu? essere limitato. Verifica le condizioni prima di pubblicare o riutilizzare i dati.",
+      "attribution": "Riferimento alla fonte obbligatorio: {{text}}",
+      "termsLink": "Condizioni di utilizzo",
+      "documentationLink": "Documentazione del servizio",
+      "noBasemap": "Nessuna mappa di base Ticino selezionata.",
+      "removeBasemap": "Rimuovi mappa di base",
+      "basemapRemoved": "La mappa di base Ticino ? stata rimossa.",
+      "currentBasemap": "Mappa di base Ticino: {{title}}",
+      "collapse": "Nascondi i sottolivelli di {{title}}",
+      "expand": "Mostra i sottolivelli di {{title}}",
+      "groupMeta_one": "gruppo di {{count}} sottolivello",
+      "groupMeta_other": "gruppo di {{count}} sottolivelli",
+      "queryable": "interrogabile",
+      "notQueryable": "non interrogabile",
+      "crsUnsupported": "Non disponibile in EPSG:3857, quindi non pu? essere visualizzato su questa mappa.",
+      "overlayOn": "Sovrapposizione ?",
+      "overlayOff": "Aggiungi",
+      "overlayAria": "Mostra {{title}} come sovrapposizione",
+      "basemapOn": "Mappa di base ?",
+      "basemapOff": "Usa come mappa di base",
+      "basemapAria": "Usa {{title}} come mappa di base Ticino",
+      "overlayRemoved": "{{title}} rimosso.",
+      "overlayAdded": "{{title}} aggiunto come sovrapposizione.",
+      "basemapSet": "{{title}} ? ora la mappa di base Ticino.",
+      "noResults": "Nessun livello corrisponde a ?{{query}}?.",
+      "results_one": "{{count}} livello corrispondente.",
+      "results_other": "{{count}} livelli corrispondenti.",
+      "loaded_one": "Servizio disponibile: {{count}} livello.",
+      "loaded_other": "Servizio disponibile: {{count}} livelli.",
+      "loading": "Caricamento del catalogo da wms.geo.ti.ch?",
+      "retry": "Riprova",
+      "errorTitle": "Impossibile caricare il catalogo WMS del Cantone Ticino."
     }
   },
   "arcgisService": {

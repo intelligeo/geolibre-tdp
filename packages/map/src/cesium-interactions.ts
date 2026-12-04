@@ -12,8 +12,12 @@ import type { Cartesian2 } from "@cesium/core";
 import type { CesiumWidget } from "@cesium/engine";
 import type { CesiumEngine } from "./cesium-engine";
 import { createHoverTooltipElement, createIdentifyPopupElement } from "./feature-popup";
+import { DEFAULT_IDENTIFY_ALL_LABELS, type MapCanvasIdentifyAllLabels } from "./identify-all-popup";
 import {
+  fetchWmsIdentifyProperties,
   isPixelIdentifyLayer,
+  isWmsLayer,
+  isWmsQueryable,
   pixelIdentifyProperties,
   timeSliderBridge,
 } from "./identify-sources";
@@ -24,6 +28,7 @@ export function installCesiumInteractions(
   viewer: CesiumWidget,
   engine: CesiumEngine,
   closeLabel: () => string = () => "Close",
+  identifyLabels: () => MapCanvasIdentifyAllLabels = () => DEFAULT_IDENTIFY_ALL_LABELS,
 ): () => void {
   const handler = new C.ScreenSpaceEventHandler(viewer.canvas);
   const host = viewer.canvas.parentElement!;
@@ -239,32 +244,53 @@ export function installCesiumInteractions(
     } else {
       state.selectFeature(null);
     }
-    const shouldQueryPixels = target === IDENTIFY_ALL_LAYERS_ID || content.childElementCount === 0;
-    if (!shouldQueryPixels) return;
+    const shouldQueryAsync = target === IDENTIFY_ALL_LAYERS_ID || content.childElementCount === 0;
+    if (!shouldQueryAsync) return;
     const pointer = engine.readPointerAtScreen(event.position);
+    if (!pointer) return;
     const identifyPixelAt = timeSliderBridge()?.identifyPixelAt;
-    if (!pointer || !identifyPixelAt) return;
-    const candidates =
+    const eligible = (l: (typeof state.layers)[number]) =>
       target === IDENTIFY_ALL_LAYERS_ID
-        ? [...state.layers]
-            .reverse()
-            .filter(
-              (l) =>
-                effectiveLayerRenderState(l, state.layerGroups).visible &&
-                isPopupClickEnabled(l.popup) &&
-                identifyAllIncludes(l.id, state.identifyLayerIds) &&
-                isPixelIdentifyLayer(l),
-            )
-        : state.layers.filter(
-            (l) => l.id === target && isPopupClickEnabled(l.popup) && isPixelIdentifyLayer(l),
-          );
-    if (!candidates.length) return;
+        ? effectiveLayerRenderState(l, state.layerGroups).visible &&
+          isPopupClickEnabled(l.popup) &&
+          identifyAllIncludes(l.id, state.identifyLayerIds)
+        : l.id === target && isPopupClickEnabled(l.popup);
+    // Topmost first, as the 2D map lists them.
+    const ordered = [...state.layers].reverse().filter(eligible);
+    const pixelCandidates = identifyPixelAt ? ordered.filter(isPixelIdentifyLayer) : [];
+    // WMS layers draw as imagery, which the globe's own pick cannot read, so
+    // they are queried with GetFeatureInfo as on the 2D map. A layer the
+    // capabilities mark queryable="0" is skipped (or, when it is the
+    // Identify target, says it has no feature information).
+    const wmsCandidates = ordered.filter((l) => isWmsLayer(l) && isWmsQueryable(l));
+    if (
+      target !== IDENTIFY_ALL_LAYERS_ID &&
+      wmsCandidates.length === 0 &&
+      ordered.some((l) => isWmsLayer(l) && !isWmsQueryable(l))
+    ) {
+      const layer = ordered[0];
+      popupLayerIds.push(layer.id);
+      content.append(
+        createIdentifyPopupElement(layer.name, { status: identifyLabels().wmsNotQueryable }),
+      );
+      popup = place(content, pos, false, widest);
+      return;
+    }
+    if (!pixelCandidates.length && !wmsCandidates.length) return;
     const controller = new AbortController();
     pixelAbort = controller;
-    void Promise.all(
-      candidates.map((pixelLayer) =>
-        identifyPixelAt(pixelLayer.id, pointer.coordinates, { signal: controller.signal })
-          .then((result) => (result ? { layer: pixelLayer, result } : null))
+    const zoom = engine.readView().zoom;
+    type AsyncHit = {
+      layer: (typeof ordered)[number];
+      properties: Record<string, unknown>;
+      featureId?: string;
+    };
+    const queries: Promise<AsyncHit | null>[] = [
+      ...pixelCandidates.map((pixelLayer) =>
+        identifyPixelAt!(pixelLayer.id, pointer.coordinates, { signal: controller.signal })
+          .then((result) =>
+            result ? { layer: pixelLayer, properties: pixelIdentifyProperties(result) } : null,
+          )
           .catch((error) => {
             if (!controller.signal.aborted) {
               console.warn("[GeoLibre] Cesium pixel identify failed:", error);
@@ -272,17 +298,33 @@ export function installCesiumInteractions(
             return null;
           }),
       ),
-    ).then((settled) => {
+      ...wmsCandidates.map((wmsLayer) =>
+        fetchWmsIdentifyProperties(wmsLayer, pointer.coordinates, zoom, controller.signal)
+          .then((result): AsyncHit | null => {
+            if (!result || (result.featureId == null && !Object.keys(result.properties).length))
+              return null;
+            return {
+              layer: wmsLayer,
+              properties: result.properties,
+              ...(result.featureId == null ? {} : { featureId: String(result.featureId) }),
+            };
+          })
+          .catch((error: unknown): AsyncHit | null => {
+            if (controller.signal.aborted) return null;
+            console.warn("[GeoLibre] Cesium WMS identify failed:", error);
+            const message = error instanceof Error ? error.message : identifyLabels().wmsFailed;
+            return { layer: wmsLayer, properties: { status: message } };
+          }),
+      ),
+    ];
+    void Promise.all(queries).then((settled) => {
       if (controller.signal.aborted) return;
       if (pixelAbort === controller) pixelAbort = null;
       const latest = useAppStore.getState();
-      const pixelHits = settled.filter(
-        (
-          item,
-        ): item is {
-          layer: (typeof candidates)[number];
-          result: NonNullable<Awaited<ReturnType<typeof identifyPixelAt>>>;
-        } => {
+      // Keep the topmost-first order across the pixel and WMS queries.
+      const rank = new Map(ordered.map((layer, index) => [layer.id, index]));
+      const asyncHits = settled
+        .filter((item): item is AsyncHit => {
           if (item === null) return false;
           const liveLayer = latest.layers.find((l) => l.id === item.layer.id);
           return (
@@ -292,16 +334,18 @@ export function installCesiumInteractions(
             (target !== IDENTIFY_ALL_LAYERS_ID ||
               identifyAllIncludes(liveLayer.id, latest.identifyLayerIds))
           );
-        },
-      );
-      if (!pixelHits.length) return;
-      for (const { layer: pixelLayer, result } of pixelHits) {
-        const liveLayer = latest.layers.find((l) => l.id === pixelLayer.id) ?? pixelLayer;
+        })
+        .sort((a, b) => (rank.get(a.layer.id) ?? 0) - (rank.get(b.layer.id) ?? 0));
+      if (!asyncHits.length) return;
+      for (const { layer: hitLayer, properties, featureId } of asyncHits) {
+        const liveLayer = latest.layers.find((l) => l.id === hitLayer.id) ?? hitLayer;
         const configured = resolvePopupMaxWidth(liveLayer.popup);
         if (configured !== undefined) widest = Math.max(widest ?? configured, configured);
         popupLayerIds.push(liveLayer.id);
+        // Text only: the popup renders every value with textContent, so an
+        // HTML GetFeatureInfo answer cannot inject markup.
         content.append(
-          createIdentifyPopupElement(liveLayer.name, pixelIdentifyProperties(result), undefined, {
+          createIdentifyPopupElement(liveLayer.name, properties, featureId, {
             popup: liveLayer.popup,
             fieldVisibility: liveLayer.fieldVisibility,
             zoom: engine.readView().zoom,

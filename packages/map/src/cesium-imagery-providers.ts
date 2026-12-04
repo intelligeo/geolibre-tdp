@@ -135,7 +135,16 @@ export function singleImageImageryProvider(
   return Cesium.SingleTileImageryProvider.fromUrl(resource, options);
 }
 
-/** A WMS endpoint queried directly (no tile template). */
+/**
+ * A WMS endpoint queried directly (no tile template).
+ *
+ * Cesium's default is a geographic tiling scheme, requested as `CRS:84` in WMS
+ * 1.3.0 and `EPSG:4326` in 1.1.1. Many services (the Canton Ticino WMS, for
+ * one) do not offer CRS:84, and the 2D map requests the layer's own CRS, which
+ * is EPSG:3857 unless the layer says otherwise. So a Web Mercator layer is
+ * requested in EPSG:3857 on a Web Mercator tiling scheme, whose BBOX is
+ * easting/northing in both WMS versions; any other CRS keeps Cesium's default.
+ */
 export function wmsImageryProvider(
   Cesium: CesiumNs,
   layer: GeoLibreLayer,
@@ -143,6 +152,8 @@ export function wmsImageryProvider(
 ): ImageryProvider {
   const url = String(layer.source.url);
   const resource = makeResource(url);
+  const crs = str(layer.source.crs)?.toUpperCase() ?? "EPSG:3857";
+  const webMercator = crs === "EPSG:3857" || crs === "EPSG:900913";
   return new Cesium.WebMapServiceImageryProvider({
     url: resource,
     layers: String(layer.source.layers ?? ""),
@@ -152,6 +163,13 @@ export function wmsImageryProvider(
       styles: str(layer.source.styles) ?? "",
       version: str(layer.source.version) ?? "1.1.1",
     },
+    ...(webMercator
+      ? {
+          tilingScheme: new Cesium.WebMercatorTilingScheme(),
+          crs: "EPSG:3857",
+          srs: "EPSG:3857",
+        }
+      : {}),
     credit: layerCredit(layer),
   });
 }

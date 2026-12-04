@@ -770,6 +770,30 @@ describe("CesiumLayerSync", () => {
     assert.equal(f.calls.urlProviders.length, 0);
   });
 
+  it("requests a Web Mercator wms layer in EPSG:3857, not Cesium's CRS:84 default", () => {
+    // A 1.3.0 service such as wms.geo.ti.ch rejects CRS=CRS:84 when it does not
+    // advertise it; the 2D map asks for EPSG:3857, so the globe must too.
+    const sync = newSync(f);
+    sync.sync([
+      mkLayer({
+        id: "ti",
+        type: "wms",
+        source: { url: "https://wms/service", layers: "a", version: "1.3.0", crs: "EPSG:3857" },
+      }),
+      mkLayer({
+        id: "geo",
+        type: "wms",
+        source: { url: "https://wms/service", layers: "b", version: "1.3.0", crs: "EPSG:4326" },
+      }),
+    ]);
+    const [mercator, geographic] = f.calls.wmsProviders;
+    assert.equal(mercator.crs, "EPSG:3857");
+    assert.equal(mercator.srs, "EPSG:3857");
+    assert.ok(mercator.tilingScheme, "a Web Mercator tiling scheme");
+    assert.equal(geographic.crs, undefined);
+    assert.equal(geographic.tilingScheme, undefined);
+  });
+
   it("does not rebuild a tile layer when unrelated bounds or token metadata change", () => {
     // metadata.bounds is set broadly (raster/time-slider layers), and a tile URL
     // can carry an unrelated token= param; neither feeds a UrlTemplateImageryProvider.

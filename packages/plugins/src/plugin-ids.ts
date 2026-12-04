@@ -55,6 +55,9 @@ export const US_STATE_GIS_PLUGIN_ID = "geolibre-us-state-gis";
 export const US_LOCAL_GIS_PLUGIN_ID = "geolibre-us-local-gis";
 
 export const INDIA_GIS_PLUGIN_ID = "geolibre-india-gis";
+export const TICINO_GEOSERVICES_PLUGIN_ID = "geolibre-ticino-geoservices";
+/** The right panel the Layers panel's "Ticino geoservices" button opens. */
+export const TICINO_GEOSERVICES_PANEL_ID = "ticino-geoservices-panel";
 
 export const SOCRATA_PLUGIN_ID = "maplibre-gl-socrata";
 

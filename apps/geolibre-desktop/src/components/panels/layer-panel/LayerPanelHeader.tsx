@@ -2,7 +2,12 @@ import type { RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { IDENTIFY_ALL_LAYERS_ID, PLANET_SWITCHER_OPTIONS, useAppStore } from "@geolibre/core";
 import type { EllipsoidId } from "@geolibre/core";
-import { BASEMAP_CONTROL_PLUGIN_ID, GEO_EDITOR_PLUGIN_ID } from "@geolibre/plugins/plugin-ids";
+import {
+  BASEMAP_CONTROL_PLUGIN_ID,
+  GEO_EDITOR_PLUGIN_ID,
+  TICINO_GEOSERVICES_PANEL_ID,
+  TICINO_GEOSERVICES_PLUGIN_ID,
+} from "@geolibre/plugins/plugin-ids";
 import type { MapEngine } from "@geolibre/map";
 import {
   Button,
@@ -19,6 +24,7 @@ import {
   Eye,
   EyeOff,
   FolderPlus,
+  Landmark,
   ListCollapse,
   Map as MapIcon,
   MoreHorizontal,
@@ -27,7 +33,8 @@ import {
   PanelLeftClose,
   PenTool,
 } from "lucide-react";
-import { createAppAPI, usePluginRegistry } from "../../../hooks/usePlugins";
+import { createAppAPI, togglePluginRightPanel, usePluginRegistry } from "../../../hooks/usePlugins";
+import { useRightPanelState } from "../../../hooks/useRightPanels";
 import { useTouchUi } from "../../../hooks/useTouchUi";
 import { PLANET_SWITCHER_LABEL_KEYS } from "../../../lib/planet-labels";
 import { useCompactLayerList } from "./useCompactLayerList";
@@ -48,6 +55,8 @@ interface LayerPanelHeaderProps {
   geometryEditLayerId: string | null;
   identifyLayerId: string | null;
   onCollapse: () => void;
+  /** Show the Ticino geoservices button (hidden by the UI profile or in the viewer). */
+  showTicinoGeoservices?: boolean;
 }
 
 /** The Layers panel title bar and its toolbar buttons. */
@@ -63,11 +72,35 @@ export function LayerPanelHeader({
   geometryEditLayerId,
   identifyLayerId,
   onCollapse,
+  showTicinoGeoservices = true,
 }: LayerPanelHeaderProps) {
   const { t } = useTranslation();
   const setIdentifyLayer = useAppStore((s) => s.setIdentifyLayer);
   const [compactLayerList, setCompactLayerList] = useCompactLayerList();
   const { touchUi } = useTouchUi();
+  const rightPanels = useRightPanelState();
+  const ticinoOpen =
+    rightPanels.activeId === TICINO_GEOSERVICES_PANEL_ID && !rightPanels.collapsed;
+  const toggleTicino = () =>
+    togglePluginRightPanel(
+      TICINO_GEOSERVICES_PLUGIN_ID,
+      TICINO_GEOSERVICES_PANEL_ID,
+      createAppAPI(mapControllerRef),
+    );
+  const ticinoButton = (sizeClass: string) =>
+    showTicinoGeoservices ? (
+      <Button
+        variant="ghost"
+        size="icon"
+        className={sizeClass}
+        title={t("layers.ticinoGeoservices")}
+        aria-label={t("layers.ticinoGeoservices")}
+        aria-pressed={ticinoOpen}
+        onClick={toggleTicino}
+      >
+        <Landmark className={cn("h-4 w-4", ticinoOpen && "text-primary")} />
+      </Button>
+    ) : null;
 
   if (touchUi) {
     return (
@@ -87,6 +120,7 @@ export function LayerPanelHeader({
               className={cn("h-4 w-4", isPluginActive(BASEMAP_CONTROL_PLUGIN_ID) && "text-primary")}
             />
           </Button>
+          {ticinoButton("h-11 w-11")}
           <Button
             variant="ghost"
             size="icon"
@@ -223,6 +257,7 @@ export function LayerPanelHeader({
             className={cn("h-4 w-4", isPluginActive(BASEMAP_CONTROL_PLUGIN_ID) && "text-primary")}
           />
         </Button>
+        {ticinoButton("h-7 w-7")}
         <Button
           variant="ghost"
           size="icon"

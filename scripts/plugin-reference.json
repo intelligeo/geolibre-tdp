@@ -98,6 +98,9 @@
     "description": "Open national, state, and city boundary datasets for India.",
     "docs": "web-services.md#india-gis"
   },
+  "geolibre-ticino-geoservices": {
+    "description": "The live Canton Ticino WMS catalog: add layers as overlays or one as a basemap."
+  },
   "maplibre-gl-socrata": {
     "description": "Search government Socrata open-data portals.",
     "docs": "web-services.md#socrata"

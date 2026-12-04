@@ -27,6 +27,7 @@ run(process.execPath, [
   "tests/cesium-basemap-picker.test.ts",
   "tests/cesium-engine.test.ts",
   "tests/component-imported-document-startup.test.ts",
+  "tests/ticino-geoservices.test.ts",
 ]);
 run(npm, ["run", "build", "-w", "@geolibre/embed"]);
 run(process.execPath, ["scripts/lite-build.mjs"], {

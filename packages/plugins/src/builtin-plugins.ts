@@ -36,6 +36,7 @@ const modules = createBuiltInPluginModules({
   "us-state-gis": () => import("./plugins/maplibre-us-state-gis"),
   "us-local-gis": () => import("./plugins/maplibre-us-local-gis"),
   "india-gis": () => import("./plugins/maplibre-india-gis"),
+  "ticino-geoservices": () => import("./plugins/geolibre-ticino-geoservices"),
   "open-data-catalogs": () => import("./plugins/maplibre-open-data-catalogs"),
   "source-coop": () => import("./plugins/maplibre-source-coop"),
   "s3-browser": () => import("./plugins/maplibre-s3-browser"),
@@ -133,6 +134,8 @@ const pluginLoaders = {
   "geolibre-us-local-gis": async () =>
     (await modules.loadModule("us-local-gis")).maplibreUsLocalGisPlugin,
   "geolibre-india-gis": async () => (await modules.loadModule("india-gis")).maplibreIndiaGisPlugin,
+  "geolibre-ticino-geoservices": async () =>
+    (await modules.loadModule("ticino-geoservices")).ticinoGeoservicesPlugin,
   "maplibre-gl-socrata": async () =>
     (await modules.loadModule("open-data-catalogs")).maplibreSocrataPlugin,
   "maplibre-gl-ckan": async () =>
@@ -241,6 +244,8 @@ const pluginPeeks = {
   "geolibre-us-state-gis": () => modules.peekModule("us-state-gis")?.maplibreUsStateGisPlugin,
   "geolibre-us-local-gis": () => modules.peekModule("us-local-gis")?.maplibreUsLocalGisPlugin,
   "geolibre-india-gis": () => modules.peekModule("india-gis")?.maplibreIndiaGisPlugin,
+  "geolibre-ticino-geoservices": () =>
+    modules.peekModule("ticino-geoservices")?.ticinoGeoservicesPlugin,
   "maplibre-gl-socrata": () => modules.peekModule("open-data-catalogs")?.maplibreSocrataPlugin,
   "maplibre-gl-ckan": () => modules.peekModule("open-data-catalogs")?.maplibreCkanPlugin,
   "geolibre-stac-catalogs": () => modules.peekModule("stac")?.maplibreStacCatalogsPlugin,

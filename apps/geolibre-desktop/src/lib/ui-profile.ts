@@ -243,6 +243,8 @@ export const PLUGIN_TIERS: Record<string, ComplexityTier> = {
   // click. The general Source Cooperative browser it is built on stays advanced,
   // since that one expects the user to bring a product id.
   "maplibre-gl-natural-earth": "basic",
+  // The Canton Ticino WMS catalog of this deployment, opened from the Layers panel.
+  "geolibre-ticino-geoservices": "basic",
   // Advanced web services and specialist tools.
   "maplibre-gl-fema-wms": "advanced",
   "maplibre-gl-nasa-earthdata": "advanced",

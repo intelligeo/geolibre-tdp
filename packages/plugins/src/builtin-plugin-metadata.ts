@@ -20,6 +20,7 @@ import {
   US_STATE_GIS_PLUGIN_ID,
   US_LOCAL_GIS_PLUGIN_ID,
   INDIA_GIS_PLUGIN_ID,
+  TICINO_GEOSERVICES_PLUGIN_ID,
   SOCRATA_PLUGIN_ID,
   CKAN_PLUGIN_ID,
   STAC_PLUGIN_ID,
@@ -338,6 +339,17 @@ export const BUILT_IN_PLUGIN_METADATA = [
     hooks: [],
     category: "web-services",
     categoryOrder: 19,
+  },
+  {
+    id: TICINO_GEOSERVICES_PLUGIN_ID,
+    name: "Ticino Geoservices",
+    version: "0.1.0",
+    // Registers its panel without opening it; the Layers panel opens it.
+    activeByDefault: true,
+    engines: ["maplibre", "cesium", "mapbox", "arcgis"],
+    hooks: [],
+    category: "web-services",
+    categoryOrder: 36,
   },
   {
     id: SOCRATA_PLUGIN_ID,

@@ -25,7 +25,10 @@ import {
   layerPanelGroupHeaders,
 } from "@geolibre/core";
 import type { EllipsoidId, GeoLibreLayer, LayerGroup } from "@geolibre/core";
-import { BASEMAP_CONTROL_PLUGIN_ID } from "@geolibre/plugins/plugin-ids";
+import {
+  BASEMAP_CONTROL_PLUGIN_ID,
+  TICINO_GEOSERVICES_PLUGIN_ID,
+} from "@geolibre/plugins/plugin-ids";
 import {
   getTemporalLayersVersion,
   subscribeTemporalLayers,
@@ -604,6 +607,9 @@ export function LayerPanel({
           geometryEditLayerId={geometryEditLayerId}
           identifyLayerId={identifyLayerId}
           onCollapse={() => setIsCollapsed(true)}
+          showTicinoGeoservices={
+            !viewer && isPluginVisible(uiProfile, TICINO_GEOSERVICES_PLUGIN_ID)
+          }
         />
         <LayerHoverControls className="border-b px-3 py-1.5" />
       </div>
