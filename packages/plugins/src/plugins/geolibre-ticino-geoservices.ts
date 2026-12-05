@@ -614,13 +614,10 @@ function buildPanel(app: GeoLibreAppAPI, container: HTMLElement): () => void {
 export const ticinoGeoservicesPlugin: GeoLibrePlugin = {
   ...builtInPluginProperties("geolibre-ticino-geoservices"),
 
-  // Active by default: activation only registers the panel, which the Layers
-  // panel's "Ticino geoservices" button opens. The layers it adds are ordinary
-  // WMS layers in the store, so they are saved with the project, restored on
-  // reopening, drawn by every renderer and answered by Identify without the
-  // plugin.
+  // The host collapses panels opened during project restoration; interactive
+  // activation opens it so enabling the plugin never appears to do nothing.
   activate: (app: GeoLibreAppAPI) => {
-    if (!app.registerRightPanel) return false;
+    if (!app.registerRightPanel || !app.openRightPanel) return false;
     appRef = app;
     let dispose: (() => void) | null = null;
     unregisterPanel = app.registerRightPanel({
@@ -642,6 +639,12 @@ export const ticinoGeoservicesPlugin: GeoLibrePlugin = {
         };
       },
     });
+    if (!app.openRightPanel(TICINO_GEOSERVICES_PANEL_ID)) {
+      unregisterPanel();
+      unregisterPanel = null;
+      appRef = null;
+      return false;
+    }
     unsubscribeLocale = app.onLocaleChange?.(() => rebuildPanel?.()) ?? null;
   },
   deactivate: (app: GeoLibreAppAPI) => {

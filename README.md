@@ -64,128 +64,6 @@ Working with geospatial data usually means installing and maintaining a desktop 
 
 It is built for researchers and students who need to inspect and analyze geospatial data without setting up a software environment, for instructors who need every participant on the same working tool within minutes, and for data scientists who want an interactive GIS tied to their Python or R code. See [GeoLibre vs. other GIS platforms](https://geolibre.app/comparison/) for how it relates to QGIS, ArcGIS, kepler.gl, and others.
 
-## Installation
-
-| Where | How |
-| --- | --- |
-| Web browser | Open [web.geolibre.app](https://web.geolibre.app/). Nothing to install. |
-| Windows, macOS, Linux | Installers and package managers on the [Downloads](https://geolibre.app/downloads/) page, or the Microsoft Store, Mac App Store, AUR, and Flatpak links above. |
-| Android and iOS | Google Play and the App Store (links above). |
-| Python and Jupyter | `pip install geolibre` or `conda install -c conda-forge geolibre`; optional extras such as `geolibre[all]` are described in the [Python guide](https://geolibre.app/python/). |
-| R | See the [R package](https://r.geolibre.app/) website. |
-| From source | `git clone https://github.com/opengeos/GeoLibre.git && cd GeoLibre && npm install && npm run dev` (Node.js 22+; the desktop build also needs Rust). See [Run from source](https://geolibre.app/getting-started/#run-from-source). |
-| Docker / self-hosting | See [Run with Docker](https://geolibre.app/getting-started/#run-with-docker) and [Self-hosting](https://geolibre.app/self-hosting/). |
-
-JavaScript dependencies are pinned in `package-lock.json` and installed by `npm install`; Python dependencies are declared in `python/pyproject.toml` and `backend/geolibre_server/pyproject.toml`.
-
-## Demos
-
-**Click any screenshot to open it at full resolution, or any animation to play the full-quality video.**
-
-### 3D Tiles
-
-[![GeoLibre demo showing 3D Tiles rendered on a MapLibre map](https://assets.geolibre.app/images/GeoLibre-demo.webp)](https://assets.geolibre.app/images/GeoLibre-demo.webp)
-
-[Open the live project](https://share.geolibre.app/giswqs/3d-tiles)
-
-### NYC buildings and subways
-
-Manhattan building footprints extruded in 3D and colored by construction era, with the MTA subway lines and stations on top and a legend generated automatically from the layers' symbology.
-
-[![Manhattan buildings extruded in 3D and colored by construction era, with MTA subway lines and stations and an auto-generated legend](https://assets.geolibre.app/images/nyc-buildings.webp)](https://assets.geolibre.app/images/nyc-buildings.webp)
-
-The animation below runs the Time Slider along the buildings' construction year, from 1850 to 2025, so Manhattan fills in era by era. Click it to play the full-quality video.
-
-[![Animation of Manhattan buildings appearing by construction year as the Time Slider advances from 1850 to 2025](https://assets.geolibre.app/demos/nyc-buildings-gif.gif)](https://assets.geolibre.app/demos/nyc-buildings.webm)
-
-[Open the live project](https://share.geolibre.app/giswqs/manhattan-buildings-through-time)
-
-### Planetary basemaps
-
-GeoLibre is not limited to Earth. Planetary basemaps from OpenPlanetaryMap and USGS Astrogeology cover the Moon, Mars, Mercury, Venus, the Galilean moons (Io, Europa, Ganymede, Callisto), Titan, Pluto, and Charon, with a per-project ellipsoid so distance, area, and scale measurements match the body you are mapping. The deep-space starfield behind each globe comes from the Atmosphere Effects plugin.
-
-<table>
-  <tr>
-    <td width="33%"><a href="https://assets.geolibre.app/images/earth.webp"><img src="https://assets.geolibre.app/images/earth.webp" alt="GeoLibre globe view of Earth over a starfield backdrop"></a></td>
-    <td width="33%"><a href="https://assets.geolibre.app/images/moon.webp"><img src="https://assets.geolibre.app/images/moon.webp" alt="GeoLibre globe view of the Moon over a starfield backdrop"></a></td>
-    <td width="33%"><a href="https://assets.geolibre.app/images/mars.webp"><img src="https://assets.geolibre.app/images/mars.webp" alt="GeoLibre globe view of Mars over a starfield backdrop"></a></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Earth</b></td>
-    <td align="center"><b>Moon</b></td>
-    <td align="center"><b>Mars</b></td>
-  </tr>
-  <tr>
-    <td width="33%"><a href="https://assets.geolibre.app/images/mercury.webp"><img src="https://assets.geolibre.app/images/mercury.webp" alt="GeoLibre globe view of Mercury over a starfield backdrop"></a></td>
-    <td width="33%"><a href="https://assets.geolibre.app/images/pluto.webp"><img src="https://assets.geolibre.app/images/pluto.webp" alt="GeoLibre globe view of Pluto over a starfield backdrop"></a></td>
-    <td width="33%"><a href="https://assets.geolibre.app/images/venus.webp"><img src="https://assets.geolibre.app/images/venus.webp" alt="GeoLibre globe view of Venus over a starfield backdrop"></a></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Mercury</b></td>
-    <td align="center"><b>Pluto</b></td>
-    <td align="center"><b>Venus</b></td>
-  </tr>
-  <tr>
-    <td width="33%"><a href="https://assets.geolibre.app/images/europa.webp"><img src="https://assets.geolibre.app/images/europa.webp" alt="GeoLibre globe view of Europa over a starfield backdrop"></a></td>
-    <td width="33%"><a href="https://assets.geolibre.app/images/callisto.webp"><img src="https://assets.geolibre.app/images/callisto.webp" alt="GeoLibre globe view of Callisto over a starfield backdrop"></a></td>
-    <td width="33%"><a href="https://assets.geolibre.app/images/charon.webp"><img src="https://assets.geolibre.app/images/charon.webp" alt="GeoLibre globe view of Charon over a starfield backdrop"></a></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Europa</b></td>
-    <td align="center"><b>Callisto</b></td>
-    <td align="center"><b>Charon</b></td>
-  </tr>
-</table>
-
-Switch bodies from the planet switcher in the Layers panel. See [Demos](https://geolibre.app/demos/) for more.
-
-### Video tutorials
-
-- [GeoLibre 1.0: A Free, Open-Source Cloud-Native GIS That Runs Anywhere (Browser, Desktop & Jupyter)](https://youtu.be/87Cm0QagtxI)
-- [Geoprocessing in the Browser: 700+ Free GIS Tools in GeoLibre, Zero Install](https://youtu.be/W32bIQO_nG8)
-- [Access Free High-Resolution Disaster Satellite Imagery in Your Browser](https://youtu.be/QQ9i5CTNh84)
-- [Regularize Building Footprints in the Browser with GeoLibre](https://youtu.be/xjfPYxgEEEc)
-- [GeoLibre + GeoLens: A Modern GIS Stack for Self-Hosting Geospatial Data](https://youtu.be/kQqgrxXGd4o)
-- [Create Reusable GIS Workflows with GeoLibre Model Builder and AI Assistant](https://youtu.be/dzjNKM6slgs)
-- [Mapping the 2026 Nepal Floods with Free High-Resolution Satellite Imagery](https://youtu.be/UDO1BCwOAAc)
-- [Building Cloud-Native GIS Workflows with GeoLibre](https://youtu.be/RgNoKsvZ5Hk)
-- [Image Georeferencing Using GeoLibre in the Browser](https://youtu.be/lbioujkDSG0)
-- [100 Interactive Maps from Open Data: Explore, Fork, and Build Your Own with GeoLibre](https://youtu.be/2r5OhvEa3AA)
-
-All of them, with chapters and summaries, are on the [Video Tutorials](https://geolibre.app/tutorials/videos/) page.
-
-## Geoprocessing: 1,000+ tools, zero install
-
-[![The GeoLibre Whitebox toolbox running locally with WebAssembly, listing the full catalog of 1,000+ tools with the Regularize Building Footprints tool selected](https://assets.geolibre.app/images/whitebox.webp)](https://assets.geolibre.app/images/whitebox.webp)
-
-**Processing → Whitebox Toolbox** opens a toolbox of **1,000+ geoprocessing tools** that
-execute in the browser through a WebAssembly runtime with native raster and
-vector I/O. There is no Python sidecar to install and no server to call — the
-tools, your data, and the results all stay on your machine, so the full toolbox
-is available on [GeoLibre Web](https://web.geolibre.app/), on the desktop app,
-and on Android alike.
-
-The tools come from the [Whitebox Next Gen](https://github.com/opengeos/Whitebox-Next-Gen-ArcGIS)
-suite plus GeoLibre's own WASM tools, and are browsable by category straight from
-the Processing menu:
-
-| Category | Tools | Examples |
-| --- | --- | --- |
-| **Vector** | 313 | overlays, buffers, joins, cleaning, topology, generalization |
-| **Raster** | 256 | algebra, filters, reclassification, zonal and focal statistics |
-| **Remote sensing** | 154 | spectral indices, band math, classification, change detection |
-| **Hydrology** | 100 | flow accumulation, watersheds, stream networks, depression filling |
-| **Terrain** | 99 | slope, aspect, hillshade, curvature, ruggedness, viewsheds |
-| **LiDAR** | 65 | point-cloud filtering, ground classification, DEM/DSM generation |
-| **Conversion** | 49 | format translation to cloud-native GeoParquet, PMTiles, and COG |
-| **Network** | 26 | connectivity, cost distance, and routing analysis |
-| **Projection** | 4 | reprojection for raster and vector data |
-
-Any tool is deep-linkable with a `?tool=` URL parameter that preselects it and
-pre-fills its form. See the [Processing Tools guide](https://geolibre.app/user-guide/processing/#whitebox-toolbox)
-for details, and [Geoprocessing in the Browser](https://youtu.be/W32bIQO_nG8) for
-a video walkthrough.
-
 ## Documentation
 
 Full documentation, including the User Guide and Tutorials, is published at
@@ -229,16 +107,6 @@ npm run ci                                           # the full gate CI runs
 
 See [Quality checks](https://geolibre.app/contributing/#quality-checks) for what each gate covers.
 
-## Contributing and support
-
-Contributions are welcome. See the [Contributing](docs/contributing.md) guide for the development setup, repository layout, and quality gate.
-
-- **Questions:** ask in [GitHub Discussions](https://github.com/opengeos/GeoLibre/discussions).
-- **Bugs and feature requests:** open an [issue](https://github.com/opengeos/GeoLibre/issues/new/choose).
-- **Security vulnerabilities:** report them privately through [GitHub security advisories](https://github.com/opengeos/GeoLibre/security/advisories/new).
-
-See [SUPPORT.md](SUPPORT.md) for details. Everyone taking part in the project is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
-
 ## Sponsor
 
 GeoLibre is free and open source, and stays that way. If it is useful to you or your team, sponsorship is the most direct way to keep development, hosting, and cross-platform distribution going.
@@ -269,16 +137,6 @@ If you use GeoLibre in your work, please cite it. GeoLibre is archived on [Zenod
 > Wu, Q., & Hofbauer, D. (2026). GeoLibre: A lightweight, cloud-native GIS platform for visualizing, exploring, and analyzing geospatial data. Zenodo. <https://doi.org/10.5281/zenodo.20785400>
 
 You can also use GitHub's **"Cite this repository"** button (which reads [`CITATION.cff`](CITATION.cff)) to copy a ready-made APA or BibTeX entry. See the [How to Cite](https://geolibre.app/citation/) page for more formats.
-
-## Star History
-
-<a href="https://www.star-history.com/?repos=opengeos%2Fgeolibre&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=opengeos/geolibre&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=opengeos/geolibre&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=opengeos/geolibre&type=date&legend=top-left" />
- </picture>
-</a>
 
 ## License
 

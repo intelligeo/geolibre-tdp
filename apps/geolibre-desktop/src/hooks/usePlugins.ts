@@ -19,6 +19,7 @@ import {
   collapseRightPanel,
   closeRightPanel,
   getActiveRightPanel,
+  isRightPanelExpanded,
   setActiveRightPanelDock,
   getActiveRightPanelDock,
   registerAssistantTool,
@@ -1287,7 +1288,7 @@ export function togglePluginRightPanel(
   panelId: string,
   appApi: ReturnType<typeof createAppAPI>,
 ): void {
-  if (manager.isActive(pluginId) && getActiveRightPanel() === panelId) {
+  if (manager.isActive(pluginId) && isRightPanelExpanded(panelId)) {
     closeRightPanel(panelId);
     return;
   }

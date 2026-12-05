@@ -336,6 +336,11 @@ export function isRightPanelCollapsed(): boolean {
   return collapsed;
 }
 
+/** Whether the given right panel is active and expanded. */
+export function isRightPanelExpanded(id: string): boolean {
+  return activeId === id && !collapsed;
+}
+
 /** Whether a registered panel is enabled in a dock rail. */
 export function isRightPanelVisible(id: string): boolean {
   return visibleIds.has(id);

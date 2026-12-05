@@ -30,6 +30,7 @@ import {
   setTicinoWmsBasemap,
   ticinoCatalogErrorMessage,
   ticinoGeoservicesPlugin,
+  TICINO_GEOSERVICES_PANEL_ID,
 } from "../packages/plugins/src/plugins/geolibre-ticino-geoservices";
 import { builtInPluginMetadata } from "../packages/plugins/src/builtin-plugin-metadata";
 import type { GeoLibreAppAPI } from "../packages/plugins/src/types";
@@ -291,7 +292,7 @@ describe("Ticino geoservices panel", () => {
     };
     panelApp = app;
     ticinoGeoservicesPlugin.activate(app);
-    assert.deepEqual(opened, [], "activation does not open the panel by itself");
+    assert.deepEqual(opened, [TICINO_GEOSERVICES_PANEL_ID]);
     const container = document.getElementById("panel") as unknown as HTMLElement;
     disposePanel = render!(container);
     await new Promise((resolve) => setImmediate(resolve));

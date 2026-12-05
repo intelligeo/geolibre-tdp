@@ -28,6 +28,7 @@ export {
   getActiveRightPanelDock,
   RIGHT_PANEL_DOCKS,
   isRightPanelCollapsed,
+  isRightPanelExpanded,
   isRightPanelVisible,
   getRightPanel,
   listRightPanels,

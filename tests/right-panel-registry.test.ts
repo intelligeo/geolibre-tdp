@@ -9,6 +9,7 @@ import {
   getRightPanel,
   getRightPanelSnapshot,
   isRightPanelCollapsed,
+  isRightPanelExpanded,
   listRightPanels,
   moveActiveRightPanelDock,
   openRightPanel,
@@ -56,17 +57,22 @@ describe("right-panel registry", () => {
     assert.equal(openRightPanel("workbench"), true);
     assert.equal(getActiveRightPanel(), "workbench");
     assert.equal(isRightPanelCollapsed(), false);
+    assert.equal(isRightPanelExpanded("workbench"), true);
+    assert.equal(isRightPanelExpanded("other"), false);
 
     collapseRightPanel("workbench");
     assert.equal(getActiveRightPanel(), "workbench");
     assert.equal(isRightPanelCollapsed(), true);
+    assert.equal(isRightPanelExpanded("workbench"), false);
 
     // Re-opening a collapsed panel expands it without re-firing onOpen.
     openRightPanel("workbench");
     assert.equal(isRightPanelCollapsed(), false);
+    assert.equal(isRightPanelExpanded("workbench"), true);
 
     closeRightPanel("workbench");
     assert.equal(getActiveRightPanel(), null);
+    assert.equal(isRightPanelExpanded("workbench"), false);
 
     assert.deepEqual(calls, ["open", "collapse", "close", "explicit-close"]);
   });

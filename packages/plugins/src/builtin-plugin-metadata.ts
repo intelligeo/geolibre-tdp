@@ -344,7 +344,7 @@ export const BUILT_IN_PLUGIN_METADATA = [
     id: TICINO_GEOSERVICES_PLUGIN_ID,
     name: "Ticino Geoservices",
     version: "0.1.0",
-    // Registers its panel without opening it; the Layers panel opens it.
+    // Interactive activation opens its panel; project restore keeps it collapsed.
     activeByDefault: true,
     engines: ["maplibre", "cesium", "mapbox", "arcgis"],
     hooks: [],
