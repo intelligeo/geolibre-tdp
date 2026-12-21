@@ -9,7 +9,7 @@ import {
 import { requestInitialMapCrsFrame } from "@geolibre/map";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { buildWmsLayer, buildWmtsLayer } from "../components/layout/add-data/apply-service";
+import { buildWmtsLayer } from "../components/layout/add-data/apply-service";
 import { dataUrlParameters, serviceUrlParameter, stacUrlParameter } from "../lib/data-url";
 import { isTauri } from "../lib/is-tauri";
 import { readDeploymentEnvValue } from "../lib/deployment-env";
@@ -96,6 +96,7 @@ function currentStartupPlan(openedProjectPath: string | null = null): StartupPla
 function applyDefaultWorkspace(
   workspace: Pick<MapViewState, "center" | "zoom"> & { projection: MapProjection },
 ): void {
+  const swissGlobe = readDeploymentEnvValue("VITE_INTELLIGEO_SWISS_GLOBE") === "1";
   useAppStore.setState((state) => ({
     mapView: {
       ...state.mapView,
@@ -107,11 +108,12 @@ function applyDefaultWorkspace(
       map: {
         ...state.preferences.map,
         projection: workspace.projection,
-        ...(readDeploymentEnvValue("VITE_INTELLIGEO_SWISS_GLOBE") === "1"
-          ? { cesiumBasemap: "swiss" as const }
+        ...(swissGlobe
+          ? { cesiumBasemap: "swiss" as const, terrainEnabled: true }
           : {}),
       },
     },
+    ...(swissGlobe ? { primaryRenderer: "cesium" as const } : {}),
   }));
 }
 
@@ -132,33 +134,6 @@ function seedStartupLayers(): Set<string> {
   });
   const configuredLayers = useDesktopSettingsStore.getState().desktopSettings.startup.layers;
   if (!configuredLayers && !isTauri()) {
-    const wmsLayers = [
-      {
-        name: "Pericolo di alluvionamento",
-        layers: "ti_034_1_v1_0_carta_pericoli_gradi_a_alluvionamento_corso_acqua_principale",
-        visible: false,
-      },
-      {
-        name: "Fermate dei trasporti pubblici",
-        layers: "ch_038_1_v2_4_modello_topografico_paesaggio_swisstlm_trasporti_pubblici_fermate",
-        visible: false,
-      },
-      {
-        name: "Piani regolatori (Tegna)",
-        layers: "ti.028b_1.ch08u48a",
-        visible: false,
-      },
-      {
-        name: "Registro fondiario RDPP",
-        layers: "ch_051_1_v1_7_piano_registro_fondiario_crdpp",
-        visible: false,
-      },
-      {
-        name: "CH-052.1 Piano di base–MU–CH (a colori)",
-        layers: "ch_052_1_v24_0_piano_base_mu_ch_colore",
-        visible: false,
-      },
-    ];
     const basemapLayers = [
       {
         name: "SWISSIMAGE",
@@ -174,20 +149,6 @@ function seedStartupLayers(): Set<string> {
       },
     ];
     projectBase.layers = [
-      ...wmsLayers.map(({ name, layers, visible }) => ({
-        ...buildWmsLayer({
-          name,
-          endpoint: "https://wms.geo.ti.ch/service",
-          layers,
-          styles: "",
-          format: "image/png",
-          transparent: true,
-          tileSize: "256",
-          version: "1.3.0",
-          crs: "EPSG:3857",
-        }),
-        visible,
-      })),
       ...basemapLayers.map(({ name, url }) => ({
         ...buildWmtsLayer({ name, url, tileSize: "256" }),
         visible: false,

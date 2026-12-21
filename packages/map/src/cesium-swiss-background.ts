@@ -5,6 +5,8 @@ type CesiumNs = typeof import("@cesium/engine");
 export const SWISS_TERRAIN_URL = "https://3d.geo.admin.ch/ch.swisstopo.terrain.3d/v1/";
 export const SWISS_BUILDINGS_URL =
   "https://3d.geo.admin.ch/ch.swisstopo.swissbuildings3d.3d/v1/tileset.json";
+export const SWISS_VEGETATION_URL =
+  "https://3d.geo.admin.ch/ch.swisstopo.vegetation.3d/v1/tileset.json";
 export const SWISS_IMAGE_URL =
   "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg";
 export const SWISS_CREDIT = "© swisstopo";
@@ -38,12 +40,18 @@ export function addSwissImage(
   return viewer.imageryLayers.addImageryProvider(provider, index);
 }
 
-/** Own the asynchronous buildings tileset for the lifetime of one globe background. */
-export function createSwissBuildings(
+interface SwissTilesetBackground {
+  setAppearance(visible: boolean, opacity: number): void;
+  dispose(): void;
+}
+
+function createSwissTileset(
   Cesium: CesiumNs,
   viewer: CesiumWidget,
+  url: string,
   onError: (message: string) => void,
-): { setAppearance(visible: boolean, opacity: number): void; dispose(): void } {
+  preserveNativeStyle = false,
+): SwissTilesetBackground {
   let tileset: Cesium3DTileset | null = null;
   let cancelled = false;
   let visible = true;
@@ -53,11 +61,14 @@ export function createSwissBuildings(
   function applyAppearance(): void {
     if (!tileset || viewer.isDestroyed()) return;
     tileset.show = visible && opacity > 0;
-    tileset.style = new Cesium.Cesium3DTileStyle({ color: `color('white', ${opacity})` });
+    tileset.style =
+      preserveNativeStyle && opacity === 1
+        ? undefined
+        : new Cesium.Cesium3DTileStyle({ color: `color('white', ${opacity})` });
     viewer.scene.requestRender();
   }
 
-  void Cesium.Cesium3DTileset.fromUrl(SWISS_BUILDINGS_URL)
+  void Cesium.Cesium3DTileset.fromUrl(url)
     .then((loaded) => {
       if (cancelled || viewer.isDestroyed()) {
         loaded.destroy();
@@ -85,4 +96,22 @@ export function createSwissBuildings(
       tileset = null;
     },
   };
+}
+
+/** Load the swisstopo 3D buildings tileset. */
+export function createSwissBuildings(
+  Cesium: CesiumNs,
+  viewer: CesiumWidget,
+  onError: (message: string) => void,
+): SwissTilesetBackground {
+  return createSwissTileset(Cesium, viewer, SWISS_BUILDINGS_URL, onError);
+}
+
+/** Load the swisstopo 3D vegetation tileset. */
+export function createSwissVegetation(
+  Cesium: CesiumNs,
+  viewer: CesiumWidget,
+  onError: (message: string) => void,
+): SwissTilesetBackground {
+  return createSwissTileset(Cesium, viewer, SWISS_VEGETATION_URL, onError, true);
 }
