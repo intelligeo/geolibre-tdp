@@ -3,9 +3,11 @@ import { describe, it } from "node:test";
 import {
   addSwissImage,
   createSwissBuildings,
+  createSwissVegetation,
   SWISS_BUILDINGS_URL,
   SWISS_CREDIT,
   SWISS_IMAGE_URL,
+  SWISS_VEGETATION_URL,
 } from "../packages/map/src/cesium-swiss-background";
 
 type Cesium = Parameters<typeof addSwissImage>[0];
@@ -92,6 +94,35 @@ describe("Swiss globe background", () => {
     buildings.dispose();
     assert.equal(removed, true);
     assert.equal(listener, undefined);
+  });
+
+  it("loads the swisstopo vegetation tileset", async () => {
+    let url = "";
+    const cesium = {
+      Cesium3DTileset: {
+        fromUrl: async (value: string) => {
+          url = value;
+          return {
+            show: true,
+            tileFailed: { addEventListener: () => () => {} },
+          };
+        },
+      },
+      Cesium3DTileStyle: class {
+        constructor(_options: { color: string }) {}
+      },
+    } as unknown as Cesium;
+    const viewer = {
+      isDestroyed: () => false,
+      scene: {
+        primitives: { add: () => {}, remove: () => {} },
+        requestRender: () => {},
+      },
+    } as unknown as Viewer;
+    const vegetation = createSwissVegetation(cesium, viewer, assert.fail);
+    await Promise.resolve();
+    assert.equal(url, SWISS_VEGETATION_URL);
+    vegetation.dispose();
   });
 
   it("destroys a tileset that finishes loading after disposal", async () => {

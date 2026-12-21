@@ -79,7 +79,7 @@ it("opens the startup workspace without discarding unavailable configured defaul
   }
 });
 
-it("seeds the default browser workspace with planning and Swiss basemap layers", () => {
+it("seeds Swiss basemap layers without the default Ticino thematic overlays", () => {
   const hook = renderHook(() => useStartupProject());
   try {
     assert.equal(hook.result.current.settled, true);
@@ -87,36 +87,12 @@ it("seeds the default browser workspace with planning and Swiss basemap layers",
     assert.deepEqual(
       layers.map(({ name, visible }) => [name, visible]),
       [
-        ["Pericolo di alluvionamento", false],
-        ["Fermate dei trasporti pubblici", false],
-        ["Piani regolatori (Tegna)", false],
-        ["Registro fondiario RDPP", false],
-        ["CH-052.1 Piano di base–MU–CH (a colori)", false],
         ["SWISSIMAGE", false],
         ["Carta nazionale (colori)", false],
         ["Carta nazionale (grigi)", false],
       ],
     );
-    const plans = layers.find((layer) => layer.name === "Piani regolatori (Tegna)");
-    assert.ok(plans);
-    assert.equal(
-      (plans.source as Record<string, unknown>).layers,
-      "ti.028b_1.ch08u48a",
-    );
-    const registry = layers.find((layer) => layer.name === "Registro fondiario RDPP");
-    assert.ok(registry);
-    assert.equal(
-      (registry.source as Record<string, unknown>).layers,
-      "ch_051_1_v1_7_piano_registro_fondiario_crdpp",
-    );
-    assert.equal(registry.type, "wms");
-    const ch052 = layers.find((layer) => layer.name === "CH-052.1 Piano di base–MU–CH (a colori)");
-    assert.ok(ch052);
-    assert.equal(
-      (ch052.source as Record<string, unknown>).layers,
-      "ch_052_1_v24_0_piano_base_mu_ch_colore",
-    );
-    assert.equal(ch052.type, "wms");
+    assert.ok(layers.every((layer) => layer.type !== "wms"));
     const swissimage = layers.find((layer) => layer.name === "SWISSIMAGE");
     assert.ok(swissimage);
     assert.equal(swissimage.type, "wmts");
@@ -135,7 +111,8 @@ it("selects the Swiss globe background for the IntelliGeo deployment", () => {
   const hook = renderHook(() => useStartupProject());
   try {
     assert.equal(useAppStore.getState().preferences.map.cesiumBasemap, "swiss");
-    assert.equal(useAppStore.getState().preferences.map.terrainEnabled, false);
+    assert.equal(useAppStore.getState().preferences.map.terrainEnabled, true);
+    assert.equal(useAppStore.getState().primaryRenderer, "cesium");
   } finally {
     hook.unmount();
     Reflect.deleteProperty(window, "__GEOLIBRE_DEPLOYMENT_ENV__");

@@ -14,10 +14,12 @@ import { applyBasemapAppearance, applyBasemapImagery } from "./cesium-basemap";
 import {
   addSwissImage,
   createSwissBuildings,
+  createSwissVegetation,
   SWISS_BUILDINGS_URL,
   SWISS_CREDIT,
   SWISS_IMAGE_URL,
   SWISS_TERRAIN_URL,
+  SWISS_VEGETATION_URL,
   swissGlobeEnabled,
 } from "./cesium-swiss-background";
 import { isSameView } from "./cesium-camera";
@@ -194,6 +196,7 @@ export const CesiumCanvas = memo(function CesiumCanvas({
   // the data layers above them alone.
   const baseImageryLayersRef = useRef<ImageryLayer[]>([]);
   const swissBuildingsRef = useRef<ReturnType<typeof createSwissBuildings> | null>(null);
+  const swissVegetationRef = useRef<ReturnType<typeof createSwissVegetation> | null>(null);
   // Flips true once the viewer exists so the store-driven apply effects re-run
   // and drive the freshly created camera.
   const [ready, setReady] = useState(false);
@@ -322,6 +325,10 @@ export const CesiumCanvas = memo(function CesiumCanvas({
     engineInstanceRef.current?.setBasemapVisible(basemapVisibleRef.current);
     engineInstanceRef.current?.setBasemapOpacity(basemapOpacityRef.current);
     swissBuildingsRef.current?.setAppearance(basemapVisibleRef.current, basemapOpacityRef.current);
+    swissVegetationRef.current?.setAppearance(
+      basemapVisibleRef.current,
+      basemapOpacityRef.current,
+    );
   }
 
   // Replace the globe's base imagery with the current basemap.
@@ -629,11 +636,18 @@ export const CesiumCanvas = memo(function CesiumCanvas({
     const buildings = createSwissBuildings(Cesium, viewer, (message) => {
       reportSwissError(`Swiss buildings: ${message}`, SWISS_BUILDINGS_URL);
     });
+    const vegetation = createSwissVegetation(Cesium, viewer, (message) => {
+      reportSwissError(`Swiss vegetation: ${message}`, SWISS_VEGETATION_URL);
+    });
     swissBuildingsRef.current = buildings;
+    swissVegetationRef.current = vegetation;
     buildings.setAppearance(basemapVisibleRef.current, basemapOpacityRef.current);
+    vegetation.setAppearance(basemapVisibleRef.current, basemapOpacityRef.current);
     return () => {
       buildings.dispose();
+      vegetation.dispose();
       if (swissBuildingsRef.current === buildings) swissBuildingsRef.current = null;
+      if (swissVegetationRef.current === vegetation) swissVegetationRef.current = null;
     };
   }, [ready, swissBackground]);
 
