@@ -1,0 +1,21 @@
+.swiss-terrain-control {
+  background: white;
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 10%);
+  color: #222;
+  font: 13px sans-serif;
+  padding: 8px;
+}
+
+.swiss-terrain-control label {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: 6px;
+}
+
+.swiss-terrain-status:not(:empty) {
+  display: block;
+  margin-block-start: 4px;
+  max-width: 180px;
+}

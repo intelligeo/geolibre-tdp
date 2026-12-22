@@ -1,0 +1,11 @@
+{
+  "id": "swiss-terrain",
+  "name": "Swiss Terrain",
+  "version": "1.0.0",
+  "description": "Toggle swisstopo's 3D terrain on the Cesium globe.",
+  "entry": "index.mjs",
+  "style": "style.css",
+  "engines": ["cesium"],
+  "capabilities": ["network", "mapWrite", "ui"],
+  "activeByDefault": true
+}
