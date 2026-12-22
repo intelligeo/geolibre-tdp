@@ -43,8 +43,18 @@ another background in the globe picker to switch it off, or select
 opacity controls apply to both imagery and buildings. When Terrain is enabled,
 the globe uses swisstopo's quantized-mesh Terrain Service by default; explicitly
 selected COG or Cesium ion terrain takes precedence. The terrain toggle is shared
-with the 2D map and remains off initially. The Swiss services need no API key.
+with the 2D map and is enabled in the Swiss deployment's default workspace.
+The Swiss services need no API key.
 They require network access and display the swisstopo attribution.
+
+The bundled Swiss Terrain plugin adds a separate switch on the Cesium globe.
+It can temporarily select the swisstopo service regardless of the deployment's
+default terrain; turning it off restores the previous provider. Its switch is
+independent of the built-in Terrain setting and is not saved with the project.
+If the built-in terrain is already Swiss, switching the plugin off restores that
+same Swiss terrain; turn off the built-in Terrain setting to remove it.
+See [Swiss Terrain](../apps/geolibre-desktop/public/plugins/swiss-terrain/README.md)
+for installation and usage.
 
 Ticino COG URLs under `https://data.geo.ti.ch/cog/` are routed through the
 site's `/ticino-cog/` rewrite. Saved raster layers can therefore reference this
