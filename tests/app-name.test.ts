@@ -53,6 +53,10 @@ describe("resolveAppName", () => {
     assert.equal(resolveAppName("GeoLibre Desktop", {}, {}), "GeoLibre Desktop");
   });
 
+  it("uses IntelliGeoLibre as the web app default", () => {
+    assert.equal(resolveAppName("IntelliGeoLibre", {}, {}), "IntelliGeoLibre");
+  });
+
   it("replaces the default with the configured name", () => {
     assert.equal(resolveAppName("GeoLibre", { [APP_NAME_ENV_KEY]: "Acme Maps" }, {}), "Acme Maps");
   });
