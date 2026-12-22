@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { INTELLIGEO_APP_NAME } from "./intelligeo-branding.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
@@ -37,7 +38,7 @@ run(process.execPath, ["scripts/lite-build.mjs"], {
 
 const services = JSON.parse(readFileSync(resolve(root, "deployment/swiss-services.json"), "utf8"));
 const deployment = {
-  VITE_GEOLIBRE_APP_NAME: "IntelliGeo",
+  VITE_GEOLIBRE_APP_NAME: INTELLIGEO_APP_NAME,
   VITE_GEOLIBRE_SERVICES: JSON.stringify(services),
   VITE_INTELLIGEO_TICINO_COG_PROXY: "1",
   VITE_INTELLIGEO_SWISS_GLOBE: "1",

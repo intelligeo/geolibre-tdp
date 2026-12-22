@@ -275,14 +275,16 @@ export function TopToolbar({
   const toolbarButtonSize = compact ? "icon" : "sm";
   const toolbarButtonClass = compact ? "h-8 w-8 shrink-0" : "shrink-0";
   const toolbarIconClassName = cn("h-3.5 w-3.5", showLabels && "sm:me-1");
-  // "GeoLibre Desktop" is the *desktop* product name. `isTauri()` alone is true
-  // on iOS and Android too — where the app is named plain "GeoLibre" (the bundle
-  // name from tauri.ios.conf.json, the home-screen icon, and the store listing),
-  // so titling it "GeoLibre Desktop" there contradicts every other surface.
-  // A deployment can replace either with its own name (GEOLIBRE_APP_NAME).
+  // Web builds use IntelliGeoLibre. Native Tauri keeps its platform bundle name:
+  // GeoLibre Desktop or GeoLibre on iOS/Android. Deployments can override either.
   // Subscribe to deployment policy revisions so branding.appName updates live.
   useDeploymentPolicyRevision();
-  const appTitle = resolveAppName(isTauri() && !isMobile() ? "GeoLibre Desktop" : "GeoLibre");
+  const defaultAppTitle = isTauri()
+    ? isMobile()
+      ? "GeoLibre"
+      : "GeoLibre Desktop"
+    : "IntelliGeoLibre";
+  const appTitle = resolveAppName(defaultAppTitle);
   const renderToolbarLabel = (label: string) =>
     showLabels ? <span className="hidden sm:inline">{label}</span> : null;
   const chrome: ToolbarChrome = {
